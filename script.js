@@ -200,12 +200,45 @@
     }
   }
 
+  // Door progress follows scroll through a smoother: it eases towards the
+  // scroll target and is speed-capped, so even a fast flick opens gently.
+  const DOOR_EASE = 0.22;   // seconds to cover ~63% of the remaining distance
+  const DOOR_MAX_SPEED = 1.1; // max progress per second (full open >= ~0.9s)
+  let doorTarget = 0;
+  let doorShown = 0;
+  let doorRaf = 0;
+  let doorLast = 0;
+
+  const doorStep = (now) => {
+    const dt = Math.min(0.05, (now - (doorLast || now)) / 1000) || 0.016;
+    doorLast = now;
+    const diff = doorTarget - doorShown;
+    const cap = DOOR_MAX_SPEED * dt;
+    doorShown += clamp(diff * (1 - Math.exp(-dt / DOOR_EASE)), -cap, cap);
+    if (Math.abs(doorTarget - doorShown) < 0.0008) doorShown = doorTarget;
+    applyDoors();
+    if (doorShown !== doorTarget) doorRaf = requestAnimationFrame(doorStep);
+    else { doorRaf = 0; doorLast = 0; }
+  };
+
   const updateDoors = () => {
-    progress = clamp((window.scrollY - introStart) / introDist, 0, 1);
+    doorTarget = clamp((window.scrollY - introStart) / introDist, 0, 1);
+    if (reduceMotion || !doorStarted) {
+      doorShown = doorTarget;
+      applyDoors();
+      return;
+    }
+    if (!doorRaf) doorRaf = requestAnimationFrame(doorStep);
+  };
+  let doorStarted = false;
+
+  const applyDoors = () => {
+    progress = doorShown;
     intro.style.setProperty('--p', ease(progress).toFixed(4));
     const open = progress >= 1;
     doors.classList.toggle('is-open', open);
     intro.classList.toggle('is-landed', open);
+    if (open) landWatch(); // defined later; only called after init
     updateFlyer();
     setDemoRunning(!open && !document.hidden);
   };
@@ -712,6 +745,7 @@
   sizeTrail();
   measure();
   updateDoors();
+  doorStarted = true;
   updateActive();
   updateTimelines();
   landWatch();

@@ -186,7 +186,7 @@ code, .mono { font-family: var(--mono); }
 }
 .js .stage { position: sticky; top: 0; }
 .intro-spacer { display: none; }
-.js .intro-spacer { display: block; height: 110vh; height: 110svh; }
+.js .intro-spacer { display: block; height: 150vh; height: 150svh; }
 
 /* About layer */
 .about {
