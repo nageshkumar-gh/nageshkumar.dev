@@ -144,7 +144,7 @@
       vy: Math.sin(ang) * speed - 10,
       life: moving ? 1.4 + Math.random() * 0.9 : 2 + Math.random() * 1.2,
       age: 0,
-      size: (small ? 9 : 11) + Math.random() * (small ? 3 : 5),
+      size: (small ? 7.5 : 9) + Math.random() * (small ? 2 : 3),
       text: set.words[(Math.random() * set.words.length) | 0],
       col: set.col,
     });
