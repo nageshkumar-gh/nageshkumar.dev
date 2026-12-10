@@ -70,7 +70,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='16' height='32' fill='%237c5cff'/><rect x='16' width='16' height='32' fill='%230b0d12'/><text x='8' y='22' text-anchor='middle' font-family='monospace' font-weight='700' font-size='16' fill='white'>n</text><text x='24' y='22' text-anchor='middle' font-family='monospace' font-weight='700' font-size='16' fill='%2334d399'>k</text></svg>" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <a class="skip-link" href="#about">Skip to content</a>
@@ -155,6 +155,7 @@
               <p class="door-label"><span class="pip"></span>01 · Frontend</p>
               <p class="door-title">I test what users <em>see</em>…</p>
 
+              <div class="devices" id="devices">
               <div class="browser" id="browser">
                 <div class="browser-bar">
                   <span class="dots"><i></i><i></i><i></i></span>
@@ -175,9 +176,25 @@
                     </div>
                     <div class="dash-bars"><i style="--h:40%"></i><i style="--h:65%"></i><i style="--h:50%"></i><i style="--h:80%"></i><i style="--h:70%"></i><i style="--h:92%"></i></div>
                   </div>
-                  <span class="cursor" id="cursor"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1.2L16 21l-3 1.4-3.5-6.9L4 20z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
-                  <span class="toast" id="toast">✓ expect(page).toHaveURL('/dashboard')</span>
+                  <span class="toast" id="toast">✓ toHaveURL('/dashboard')</span>
                 </div>
+              </div>
+
+              <!-- Mobile device with profile -->
+              <div class="phone" id="phone">
+                <div class="phone-screen">
+                  <span class="phone-notch"></span>
+                  <p class="phone-status"><span>9:41</span><span class="bars"><i></i><i></i><i></i></span></p>
+                  <div class="avatar"><img src="photo.jpg" alt="" width="580" height="720" /></div>
+                  <p class="phone-name">Nagesh Kumar</p>
+                  <p class="phone-role">Lead QA Automation</p>
+                  <p class="phone-chips"><span>UI</span><span>API</span><span>DB</span></p>
+                  <span class="phone-btn" id="phoneBtn">Connect</span>
+                </div>
+                <span class="phone-tag" id="phoneTag">iPhone 15 · 393×852</span>
+              </div>
+
+              <span class="cursor" id="cursor"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1.2L16 21l-3 1.4-3.5-6.9L4 20z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
               </div>
 
               <ol class="steps" id="steps">
@@ -186,6 +203,7 @@
                 <li><span class="tick"></span><code>fill('#password')</code><span class="ms">27ms</span></li>
                 <li><span class="tick"></span><code>click('Sign in')</code><span class="ms">112ms</span></li>
                 <li><span class="tick"></span><code>expect(dashboard).toBeVisible()</code><span class="ms">48ms</span></li>
+                <li><span class="tick"></span><code>devices['iPhone 15'] · tap('Connect')</code><span class="ms">63ms</span></li>
               </ol>
             </div>
           </div>
@@ -196,7 +214,8 @@
               <p class="door-label"><span class="pip"></span>02 · Backend</p>
               <p class="door-title">…and everything they <em>don’t</em>.</p>
 
-              <div class="terminal">
+              <div class="backend-stack" id="backendStack">
+              <div class="terminal termwin">
                 <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span class="term-title">api-tests — zsh</span></div>
                 <div class="term-body" id="term">
                   <p class="t-cmd"><span class="prompt">❯</span><span class="typed" data-text="mvn test -Papi,contract"></span><i class="caret"></i></p>
@@ -209,6 +228,27 @@
                   <p class="t-sum">Tests run: 24, Failures: 0, Skipped: 0</p>
                   <p class="t-done">BUILD SUCCESS <span class="muted">(3.4s)</span></p>
                 </div>
+              </div>
+
+              <!-- Database window: PostgreSQL / SQL validation -->
+              <div class="terminal dbwin">
+                <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span class="term-title"><span class="pg">PG</span> psql — orders_db @ postgres:5432</span></div>
+                <div class="db-body" id="db">
+                  <p class="db-q"><span class="prompt">orders_db=#</span> <span class="sql" id="sql" data-sql="SELECT o.id, o.status, p.amount
+  FROM orders o
+  JOIN payments p ON p.order_id = o.id
+ WHERE o.customer_id = 42;"></span><i class="caret"></i></p>
+                  <table class="db-table">
+                    <thead><tr><th>id</th><th>status</th><th>amount</th></tr></thead>
+                    <tbody>
+                      <tr><td>8841</td><td class="s-ok">PAID</td><td>59.90</td></tr>
+                      <tr><td>8842</td><td class="s-ok">PAID</td><td>120.00</td></tr>
+                      <tr><td>8843</td><td class="s-wait">PENDING</td><td>15.50</td></tr>
+                    </tbody>
+                  </table>
+                  <p class="db-foot"><span class="muted">(3 rows)</span> <span class="ok">✓ no NULL amounts</span></p>
+                </div>
+              </div>
               </div>
 
               <ol class="pipeline" id="pipeline">
@@ -519,6 +559,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>
