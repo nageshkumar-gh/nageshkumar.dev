@@ -486,7 +486,7 @@
   const dbBody = $('#db');
   const sql = $('#sql');
   const dbRows = $$('#db thead, #db tbody tr, #db .db-foot');
-  const stackedQuery = window.matchMedia('(max-width: 820px), (max-height: 820px)');
+  const stackedQuery = window.matchMedia('(max-width: 820px), (max-height: 880px)');
   const SQL_KW = /\b(SELECT|FROM|JOIN|ON|WHERE|AND|AS|ORDER|BY)\b/g;
   const highlightSql = (text) =>
     text
