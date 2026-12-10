@@ -203,7 +203,7 @@ code, .mono { font-family: var(--mono); }
   max-width: 1080px; margin: 0 auto; padding: 0 24px;
   display: grid; grid-template-columns: minmax(220px, 320px) 1fr; gap: 56px; align-items: center;
 }
-.portrait { margin: 0; position: relative; width: 100%; max-width: 300px; justify-self: center; }
+.portrait { margin: 0; position: relative; width: 100%; max-width: 300px; justify-self: center; display: flex; flex-direction: column; align-items: center; }
 
 /* Circular photo with rotating gradient ring — shared by the About portrait and the flying photo */
 .ring-photo { display: block; position: relative; aspect-ratio: 1; border-radius: 50%; }
@@ -237,8 +237,9 @@ code, .mono { font-family: var(--mono); }
   width: 100%; height: 100vh; height: 100svh;
 }
 .js .intro.is-landed .code-trail { visibility: hidden; }
+/* tag overlaps the bottom of the circle; location pill sits centred below it */
 .portrait-tags {
-  position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%);
+  position: relative; z-index: 1; margin-top: -14px;
   display: flex; border-radius: 999px; overflow: hidden; box-shadow: var(--shadow);
   font-family: var(--mono); font-size: 11.5px; font-weight: 600;
 }
@@ -251,7 +252,7 @@ code, .mono { font-family: var(--mono); }
   font-size: 13px; font-weight: 500; color: var(--muted);
   padding: 5px 12px 5px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
 }
-.portrait-loc { display: flex; width: max-content; margin: 34px auto 0; }
+.portrait-loc { display: inline-flex; width: max-content; margin: 12px 0 0; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--api); box-shadow: 0 0 0 0 var(--api); animation: pulse 2s infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--api) 60%, transparent); } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 .about h1 { font-size: clamp(40px, 6vw, 64px); font-weight: 800; margin-top: 18px; letter-spacing: -0.035em; }
@@ -891,7 +892,7 @@ details li::before { content: '✓'; position: absolute; left: 0; top: 0; color:
   .about { padding: calc(var(--nav-h) + 24px) 0 40px; }
   .about-inner { grid-template-columns: 1fr; gap: 28px; padding: 0 16px; }
   .portrait { width: 150px; }
-  .portrait-tags { font-size: 10px; bottom: -12px; }
+  .portrait-tags { font-size: 10px; margin-top: -12px; }
   .portrait-tags span { padding: 4px 8px; }
   .summary { font-size: 15px; }
   .stats li { padding: 10px 12px; }
