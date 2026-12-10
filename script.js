@@ -101,7 +101,7 @@
     { col: '#10b981', words: ['given()', '.when()', '.then()', '.statusCode(200)', '.body()', '.get()', '.post()', '.log().all()', 'contentType(JSON)', '.extract()', 'baseURI'] }, // REST Assured
     { col: '#60a5fa', words: ['const', 'async', 'await', 'interface', 'type', 'readonly', '=>', 'Promise<>', 'test()', 'expect()', 'page.goto()', 'locator()'] }, // TypeScript
   ];
-  const MAX_GLYPHS = 90;
+  const MAX_GLYPHS = 120;
   const fl = { cx: 0, cy: 0, r: 50, t: 0, px: null, py: null }; // live photo geometry
   let glyphs = [];
   let tW = 0;
@@ -131,9 +131,10 @@
   function spawnGlyph(dx, dy, moving) {
     // emerge from the back edge of the photo when moving, anywhere around it at rest
     const back = Math.atan2(-dy, -dx);
-    const ang = moving ? back + (Math.random() - 0.5) * 1.8 : Math.random() * Math.PI * 2;
-    const rad = fl.r + 4 + Math.random() * 10;
-    const speed = moving ? 18 + Math.random() * 30 : 8 + Math.random() * 12;
+    // wide fan behind the photo (~200°) and a faster, longer drift so keywords spread out
+    const ang = moving ? back + (Math.random() - 0.5) * 3.5 : Math.random() * Math.PI * 2;
+    const rad = fl.r + 6 + Math.random() * 28;
+    const speed = moving ? 45 + Math.random() * 75 : 22 + Math.random() * 30;
     const small = window.innerWidth < 821;
     const set = GLYPH_SETS[(Math.random() * GLYPH_SETS.length) | 0];
     glyphs.push({
@@ -141,7 +142,7 @@
       y: fl.cy + Math.sin(ang) * rad,
       vx: Math.cos(ang) * speed,
       vy: Math.sin(ang) * speed - 10,
-      life: moving ? 0.9 + Math.random() * 0.6 : 1.4 + Math.random() * 0.8,
+      life: moving ? 1.4 + Math.random() * 0.9 : 2 + Math.random() * 1.2,
       age: 0,
       size: (small ? 9 : 11) + Math.random() * (small ? 3 : 5),
       text: set.words[(Math.random() * set.words.length) | 0],
