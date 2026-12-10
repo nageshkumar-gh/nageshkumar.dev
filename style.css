@@ -251,6 +251,7 @@ code, .mono { font-family: var(--mono); }
   font-size: 13px; font-weight: 500; color: var(--muted);
   padding: 5px 12px 5px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
 }
+.portrait-loc { display: flex; width: max-content; margin: 34px auto 0; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--api); box-shadow: 0 0 0 0 var(--api); animation: pulse 2s infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--api) 60%, transparent); } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 .about h1 { font-size: clamp(40px, 6vw, 64px); font-weight: 800; margin-top: 18px; letter-spacing: -0.035em; }
