@@ -95,8 +95,12 @@
   /* ---------- Code glyphs trailing the flying photo (canvas) ---------- */
   const trail = $('#codeTrail');
   const tCtx = trail.getContext('2d');
-  const GLYPHS = ['✓', '{ }', '=>', '200', 'SELECT', '</>', 'assert', 'PASS', '[ ]', '===', 'GET', '0 diff', 'expect()', '&&'];
-  const GLYPH_COLS = ['#8b7bff', '#34d399', '#7dd3fc', '#b3a8ff', '#e6edf3'];
+  // keywords from the stack, coloured per language so they read on both halves
+  const GLYPH_SETS = [
+    { col: '#f59e0b', words: ['public', 'void', '@Test', 'class', 'import', 'static', 'final', 'new', 'assertEquals()', '@BeforeEach', 'List<>', 'throws'] }, // Java
+    { col: '#10b981', words: ['given()', '.when()', '.then()', '.statusCode(200)', '.body()', '.get()', '.post()', '.log().all()', 'contentType(JSON)', '.extract()', 'baseURI'] }, // REST Assured
+    { col: '#60a5fa', words: ['const', 'async', 'await', 'interface', 'type', 'readonly', '=>', 'Promise<>', 'test()', 'expect()', 'page.goto()', 'locator()'] }, // TypeScript
+  ];
   const MAX_GLYPHS = 90;
   const fl = { cx: 0, cy: 0, r: 50, t: 0, px: null, py: null }; // live photo geometry
   let glyphs = [];
@@ -131,6 +135,7 @@
     const rad = fl.r + 4 + Math.random() * 10;
     const speed = moving ? 18 + Math.random() * 30 : 8 + Math.random() * 12;
     const small = window.innerWidth < 821;
+    const set = GLYPH_SETS[(Math.random() * GLYPH_SETS.length) | 0];
     glyphs.push({
       x: fl.cx + Math.cos(ang) * rad,
       y: fl.cy + Math.sin(ang) * rad,
@@ -139,8 +144,8 @@
       life: moving ? 0.9 + Math.random() * 0.6 : 1.4 + Math.random() * 0.8,
       age: 0,
       size: (small ? 9 : 11) + Math.random() * (small ? 3 : 5),
-      text: GLYPHS[(Math.random() * GLYPHS.length) | 0],
-      col: GLYPH_COLS[(Math.random() * GLYPH_COLS.length) | 0],
+      text: set.words[(Math.random() * set.words.length) | 0],
+      col: set.col,
     });
     if (glyphs.length > MAX_GLYPHS) glyphs.shift();
   }
