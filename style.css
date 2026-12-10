@@ -232,6 +232,11 @@ code, .mono { font-family: var(--mono); }
   will-change: transform;
 }
 .js .intro.is-landed .flyer { visibility: hidden; }
+/* the photo on the seam is a button that opens both halves */
+.js .intro:not(.is-landed) .flyer { pointer-events: auto; cursor: pointer; }
+.js .intro:not(.is-landed) .flyer img { transition: filter .2s; }
+.js .intro:not(.is-landed) .flyer:hover img { filter: brightness(1.08) saturate(1.1); }
+.js .flyer:focus-visible { outline: 3px solid var(--door-api-accent); outline-offset: 8px; border-radius: 50%; }
 
 /* Code glyphs trailing the flying photo (drawn by script.js) */
 .js .code-trail {

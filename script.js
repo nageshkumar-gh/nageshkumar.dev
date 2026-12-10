@@ -263,6 +263,15 @@
     setDemoRunning(!open && !document.hidden);
   };
 
+  // Clicking (or Enter/Space on) the photo on the seam opens both halves
+  const openDoors = () => {
+    window.scrollTo({ top: introStart + introDist + 4, behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
+  flyer.addEventListener('click', () => { if (!intro.classList.contains('is-landed')) openDoors(); });
+  flyer.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && !intro.classList.contains('is-landed')) { e.preventDefault(); openDoors(); }
+  });
+
   // "About" links scroll to the point where the doors are fully open
   $$('a[href="#about"]').forEach((a) => {
     a.addEventListener('click', (e) => {
