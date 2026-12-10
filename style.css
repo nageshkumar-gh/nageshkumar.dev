@@ -631,7 +631,8 @@ code, .mono { font-family: var(--mono); }
 
 
 /* Seam & overlays */
-/* soft blur band over the middle so the two halves melt together (no hard line) */
+/* no dividing line or blur band: the halves share one gradient */
+.js .seam { display: none !important; }
 .seam {
   position: absolute; top: 0; bottom: 0; left: 50%; width: 72px; transform: translateX(-50%); z-index: 1;
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
