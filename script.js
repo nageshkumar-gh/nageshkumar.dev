@@ -505,8 +505,13 @@
   };
   const DB_DONE = { postgres: '3 checks ✓', oracle: '0 issues', snowflake: 'synced ✓', kafka: 'in order' };
 
+  // short terminals (phones) follow the newest line, like a real terminal
+  const termBox = $('#term');
+  const follow = (el) => { if (el) el.scrollTop = el.scrollHeight; };
   const resetTerm = () => {
     termLines.forEach((l) => l.classList.remove('is-on'));
+    termBox.scrollTop = 0;
+    dbBody.scrollTop = 0;
     typed.textContent = '';
     backendStack.classList.remove('show-db');
     sql.textContent = '';
@@ -521,6 +526,8 @@
     dbBody.classList.add('is-done');
     dbRows.forEach((r) => r.classList.add('is-on'));
     Object.keys(dbIcons).forEach((k) => setDb(k, 'done', DB_DONE[k]));
+    follow(termBox);
+    follow(dbBody);
   };
 
   async function dbRun(alive) {
@@ -542,6 +549,7 @@
     for (const row of dbRows) {
       await sleep(260); if (!alive()) return;
       row.classList.add('is-on');
+      follow(dbBody);
     }
     setDb('postgres', 'done', DB_DONE.postgres);
     await sleep(300); if (!alive()) return;
@@ -569,6 +577,7 @@
         await sleep(i === 5 || i === 6 ? 650 : i >= termLines.length - 2 ? 420 : 300);
         if (!alive()) return;
         termLines[i].classList.add('is-on');
+        follow(termBox);
         if (i === 5) setDb('kafka', 'done', DB_DONE.kafka);
         if (i === 6) setDb('oracle', 'done', DB_DONE.oracle);
       }
