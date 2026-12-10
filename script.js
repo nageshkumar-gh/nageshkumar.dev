@@ -7,6 +7,8 @@
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
   /* ---------- Footer year ---------- */
   const year = $('#year');
@@ -45,28 +47,63 @@
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
 
-  /* ---------- Intro doors (scroll-linked) ---------- */
+  /* =========================================================
+     Intro: doors open on scroll, photo flies to the About slot
+     ========================================================= */
   const intro = $('#top');
+  const stage = $('#stage');
   const spacer = $('#introSpacer');
   const doors = $('#doors');
   const about = $('#about');
+  const flyer = $('#flyer');
+  const seamAvatar = $('#seamAvatar');
+  const portraitCircle = $('#portraitCircle');
+
   let introStart = 0;
   let introDist = 1;
   let progress = 0;
 
+  // flight path: start box on the seam -> About portrait circle (stage-relative px)
+  const fly = { sx: 0, sy: 0, sw: 100, ex: 0, ey: 0, ew: 280 };
+  // live flyer geometry, read by the particle loop
+  const flyState = { cx: 0, cy: 0, r: 50, t: 0 };
+
   const measure = () => {
     introStart = intro.offsetTop;
     introDist = Math.max(1, spacer.offsetHeight * 0.85);
+    const st = stage.getBoundingClientRect();
+    const a = seamAvatar.getBoundingClientRect();
+    const p = portraitCircle.getBoundingClientRect();
+    fly.sx = a.left - st.left;
+    fly.sy = a.top - st.top;
+    fly.sw = a.width || 100;
+    fly.ex = p.left - st.left;
+    fly.ey = p.top - st.top;
+    fly.ew = p.width || 280;
+    flyer.style.setProperty('--fs', `${fly.ew}px`);
   };
-  const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+  const updateFlyer = () => {
+    const t = ease(clamp(progress / 0.92, 0, 1));
+    const size = lerp(fly.sw, fly.ew, t);
+    const x = lerp(fly.sx, fly.ex, t);
+    const y = lerp(fly.sy, fly.ey, t) - Math.sin(Math.PI * t) * 40; // slight arc
+    flyer.style.setProperty('--fx', `${x.toFixed(1)}px`);
+    flyer.style.setProperty('--fy', `${y.toFixed(1)}px`);
+    flyer.style.setProperty('--fk', (size / fly.ew).toFixed(4));
+    flyState.cx = x + size / 2;
+    flyState.cy = y + size / 2;
+    flyState.r = size / 2;
+    flyState.t = t;
+  };
 
   const updateDoors = () => {
     progress = clamp((window.scrollY - introStart) / introDist, 0, 1);
     intro.style.setProperty('--p', ease(progress).toFixed(4));
     const open = progress >= 1;
     doors.classList.toggle('is-open', open);
-    // photo is fully dissolved by the time the doors are half open
-    drawPixels(clamp(progress / 0.5, 0, 1));
+    intro.classList.toggle('is-landed', open);
+    updateFlyer();
     setDemoRunning(!open && !document.hidden);
   };
 
@@ -112,10 +149,130 @@
     });
   };
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', () => { measure(); onScroll(); });
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { measure(); sizeParticles(); onScroll(); }, 120);
+  });
   document.addEventListener('visibilitychange', () => updateDoors());
 
-  /* ---------- Frontend demo: Playwright-style UI test ---------- */
+  /* =========================================================
+     Pixels orbiting / trailing the photo (canvas)
+     ========================================================= */
+  const pCanvas = $('#particles');
+  const pCtx = pCanvas.getContext('2d');
+  const BRAND = ['#8b7bff', '#34d399', '#b3a8ff', '#7fe0bd', '#ffffff'];
+  let particles = [];
+  let palette = BRAND.slice();
+  let pW = 0;
+  let pH = 0;
+  let pRunning = false;
+  let pLast = 0;
+
+  function sizeParticles() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    pW = pCanvas.clientWidth;
+    pH = pCanvas.clientHeight;
+    pCanvas.width = Math.round(pW * dpr);
+    pCanvas.height = Math.round(pH * dpr);
+    pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function samplePhotoColours() {
+    const img = new Image();
+    img.src = 'photo.jpg';
+    const take = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = c.height = 40;
+        const x = c.getContext('2d');
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        x.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) * 0.22, side, side, 0, 0, 40, 40);
+        const data = x.getImageData(0, 0, 40, 40).data;
+        const cols = [];
+        for (let i = 0; i < 90; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const d = Math.random() * 19;
+          const px = Math.round(20 + Math.cos(a) * d);
+          const py = Math.round(20 + Math.sin(a) * d);
+          const o = (py * 40 + px) * 4;
+          cols.push(`rgb(${data[o]},${data[o + 1]},${data[o + 2]})`);
+        }
+        palette = cols;
+        particles.forEach((p) => { if (!p.brand) p.col = palette[(Math.random() * palette.length) | 0]; });
+      } catch (e) { /* canvas unreadable (e.g. file://): keep brand colours */ }
+    };
+    if (img.complete && img.naturalWidth) take(); else img.addEventListener('load', take);
+  }
+
+  function makeParticles() {
+    const n = window.innerWidth < 821 ? 70 : 130;
+    const small = window.innerWidth < 821;
+    particles = Array.from({ length: n }, () => {
+      const brand = Math.random() < 0.25;
+      return {
+        a: Math.random() * Math.PI * 2,
+        w: (0.35 + Math.random() * 0.9) * (Math.random() < 0.5 ? -1 : 1),
+        r0: Math.random(),
+        s: small ? 1.5 + Math.random() * 3 : 2 + Math.random() * 4.5,
+        k: 0.05 + Math.random() * 0.15,
+        th: Math.random(),
+        brand,
+        col: brand ? BRAND[(Math.random() * BRAND.length) | 0] : palette[(Math.random() * palette.length) | 0],
+        x: null,
+        y: null,
+      };
+    });
+  }
+
+  // how many pixels are out: a few at rest, a swarm mid-flight, none once landed
+  const intensity = (t) => {
+    if (t >= 1) return 0;
+    const base = 0.35 + 0.65 * Math.sin(Math.PI * t);
+    return t > 0.8 ? base * (1 - t) / 0.2 : base;
+  };
+
+  function particleFrame(now) {
+    if (!pRunning) return;
+    const dt = Math.min(0.05, (now - (pLast || now)) / 1000);
+    pLast = now;
+    pCtx.clearRect(0, 0, pW, pH);
+    const { cx, cy, r, t } = flyState;
+    const I = intensity(t);
+    const follow = Math.min(1, dt * 60);
+    for (const p of particles) {
+      p.a += p.w * dt * (1 + 2.5 * I);
+      const dist = r + 5 + p.r0 * (10 + 55 * I);
+      const tx = cx + Math.cos(p.a) * dist;
+      const ty = cy + Math.sin(p.a) * dist * 0.92;
+      if (p.x === null) { p.x = tx; p.y = ty; }
+      // lagging follow = pixels trail behind the photo while it moves
+      p.x += (tx - p.x) * p.k * follow;
+      p.y += (ty - p.y) * p.k * follow;
+      const alpha = clamp((I - p.th * 0.9) * 3, 0, 1);
+      if (alpha <= 0.01) continue;
+      pCtx.globalAlpha = alpha;
+      pCtx.fillStyle = p.col;
+      pCtx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
+    }
+    pCtx.globalAlpha = 1;
+    requestAnimationFrame(particleFrame);
+  }
+
+  function setParticles(on) {
+    if (reduceMotion || on === pRunning) return;
+    pRunning = on;
+    if (on) {
+      pLast = 0;
+      requestAnimationFrame(particleFrame);
+    } else {
+      pCtx.clearRect(0, 0, pW, pH);
+    }
+  }
+
+  /* =========================================================
+     Frontend demo: Playwright-style UI test (browser + phone)
+     ========================================================= */
   const browser = $('#browser');
   const devices = $('#devices');
   const phoneBtn = $('#phoneBtn');
@@ -127,24 +284,6 @@
   const toast = $('#toast');
   const url = $('#browserUrl');
   const steps = $$('#steps li');
-
-  /* ---------- Backend demo: terminal + pipeline ---------- */
-  const termLines = $$('#term p');
-  const typed = $('#term .typed');
-  const stages = $$('#pipeline li');
-
-  /* ---------- Backend demo: psql query + result table ---------- */
-  const backendStack = $('#backendStack');
-  const dbBody = $('#db');
-  const sql = $('#sql');
-  const dbRows = $$('#db thead, #db tbody tr, #db .db-foot');
-  const stackedQuery = window.matchMedia('(max-width: 820px), (max-height: 760px)');
-  const SQL_KW = /\b(SELECT|FROM|JOIN|ON|WHERE|AND|AS)\b/g;
-  const highlightSql = (text) =>
-    text
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(SQL_KW, '<span class="kw">$1</span>')
-      .replace(/\b(\d+)\b/g, '<span class="num">$1</span>');
 
   let running = false;
   let runId = 0;
@@ -233,22 +372,50 @@
     }
   }
 
+  /* =========================================================
+     Backend demo: terminal -> psql query -> database icons
+     ========================================================= */
+  const termLines = $$('#term p');
+  const typed = $('#term .typed');
+  const backendStack = $('#backendStack');
+  const dbBody = $('#db');
+  const sql = $('#sql');
+  const dbRows = $$('#db thead, #db tbody tr, #db .db-foot');
+  const stackedQuery = window.matchMedia('(max-width: 820px), (max-height: 820px)');
+  const SQL_KW = /\b(SELECT|FROM|JOIN|ON|WHERE|AND|AS)\b/g;
+  const highlightSql = (text) =>
+    text
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(SQL_KW, '<span class="kw">$1</span>')
+      .replace(/\b(\d+)\b/g, '<span class="num">$1</span>');
+
+  const dbIcons = {};
+  $$('#dbRow .dbi').forEach((el) => { dbIcons[el.dataset.db] = el; });
+  const setDb = (name, state, text) => {
+    const el = dbIcons[name];
+    if (!el) return;
+    el.classList.toggle('is-active', state === 'active');
+    el.classList.toggle('is-done', state === 'done');
+    $('small', el).textContent = text;
+  };
+  const DB_DONE = { postgres: '3 rows', oracle: "'PAID' ✓", snowflake: 'synced ✓', kafka: '1 event' };
+
   const resetTerm = () => {
     termLines.forEach((l) => l.classList.remove('is-on'));
     typed.textContent = '';
-    stages.forEach((s) => s.classList.remove('is-done', 'is-run'));
     backendStack.classList.remove('show-db');
     sql.textContent = '';
     dbBody.classList.remove('is-done');
     dbRows.forEach((r) => r.classList.remove('is-on'));
+    Object.keys(dbIcons).forEach((k) => setDb(k, 'idle', 'idle'));
   };
   const finalTerm = () => {
     typed.textContent = typed.dataset.text;
     termLines.forEach((l) => l.classList.add('is-on'));
-    stages.forEach((s) => s.classList.add('is-done'));
     sql.innerHTML = highlightSql(sql.dataset.sql);
     dbBody.classList.add('is-done');
     dbRows.forEach((r) => r.classList.add('is-on'));
+    Object.keys(dbIcons).forEach((k) => setDb(k, 'done', DB_DONE[k]));
   };
 
   async function dbRun(alive) {
@@ -259,6 +426,7 @@
     } else {
       await sleep(500); if (!alive()) return;
     }
+    setDb('postgres', 'active', 'querying…');
     const text = sql.dataset.sql;
     for (let i = 1; i <= text.length; i++) {
       if (!alive()) return;
@@ -270,153 +438,93 @@
       await sleep(260); if (!alive()) return;
       row.classList.add('is-on');
     }
+    setDb('postgres', 'done', DB_DONE.postgres);
+    await sleep(300); if (!alive()) return;
+    setDb('snowflake', 'active', 'syncing…');
+    await sleep(900); if (!alive()) return;
+    setDb('snowflake', 'done', DB_DONE.snowflake);
   }
-  const stage = (i, state) => {
-    if (!stages[i]) return;
-    stages[i].classList.remove('is-run', 'is-done');
-    stages[i].classList.add(state === 'run' ? 'is-run' : 'is-done');
-  };
 
   async function termLoop(id) {
     const alive = () => running && id === runId;
-    // pipeline stage that finishes after a given output line: api, contract, e2e, deploy
-    const doneAfter = { 3: 2, 4: 3, 6: 4, 8: 5 };
     while (alive()) {
       resetTerm();
       await sleep(500); if (!alive()) return;
       termLines[0].classList.add('is-on');
-      stage(0, 'run');
       for (const ch of typed.dataset.text) {
         if (!alive()) return;
         typed.textContent += ch;
         await sleep(45 + Math.random() * 40);
       }
-      stage(0, 'done'); stage(1, 'run');
       await sleep(450); if (!alive()) return;
-      stage(1, 'done'); stage(2, 'run');
       for (let i = 1; i < termLines.length; i++) {
-        await sleep(i >= termLines.length - 2 ? 420 : 300); if (!alive()) return;
+        // lines 5 and 6 hit Kafka and Oracle: light their icons while "running"
+        if (i === 5) setDb('kafka', 'active', 'consuming…');
+        if (i === 6) setDb('oracle', 'active', 'querying…');
+        await sleep(i === 5 || i === 6 ? 650 : i >= termLines.length - 2 ? 420 : 300);
+        if (!alive()) return;
         termLines[i].classList.add('is-on');
-        if (doneAfter[i] !== undefined) {
-          stage(doneAfter[i], 'done');
-          stage(doneAfter[i] + 1, 'run');
-        }
+        if (i === 5) setDb('kafka', 'done', DB_DONE.kafka);
+        if (i === 6) setDb('oracle', 'done', DB_DONE.oracle);
       }
-      stage(5, 'done');
       await dbRun(alive); if (!alive()) return;
       await sleep(3400);
     }
   }
 
+  /* =========================================================
+     CI/CD pipeline bar
+     ========================================================= */
+  const cicd = $('#cicd');
+  const ciStages = $$('#cicdStages li:not(.cicd-track)');
+  const ciStatus = $('#cicdStatus');
+  const CI_TIME = [500, 900, 800, 1300, 1000, 800, 900, 1100];
+
+  const resetCi = () => {
+    ciStages.forEach((s) => s.classList.remove('is-run', 'is-done'));
+    cicd.style.setProperty('--ci', '0');
+    ciStatus.textContent = 'queued';
+    ciStatus.classList.remove('is-ok');
+  };
+  const finalCi = () => {
+    ciStages.forEach((s) => s.classList.add('is-done'));
+    cicd.style.setProperty('--ci', '1');
+    ciStatus.textContent = '✓ deployed';
+    ciStatus.classList.add('is-ok');
+  };
+
+  async function ciLoop(id) {
+    const alive = () => running && id === runId;
+    while (alive()) {
+      resetCi();
+      await sleep(700); if (!alive()) return;
+      for (let i = 0; i < ciStages.length; i++) {
+        const name = ciStages[i].textContent.trim();
+        cicd.style.setProperty('--ci', (i / (ciStages.length - 1)).toFixed(3));
+        ciStages[i].classList.add('is-run');
+        ciStatus.textContent = `running ${name}…`;
+        await sleep(CI_TIME[i] || 800); if (!alive()) return;
+        ciStages[i].classList.remove('is-run');
+        ciStages[i].classList.add('is-done');
+      }
+      ciStatus.textContent = '✓ deployed · 4m 12s';
+      ciStatus.classList.add('is-ok');
+      await sleep(3200);
+    }
+  }
+
+  /* ---------- Start / stop all intro animations ---------- */
   function setDemoRunning(on) {
+    setParticles(on);
     if (reduceMotion || on === running) return;
     running = on;
     runId += 1;
     if (on) {
       uiLoop(runId);
       termLoop(runId);
+      ciLoop(runId);
     }
   }
-
-  /* ---------- Centre photo: pixel dissolve on scroll ---------- */
-  const seamAvatar = $('#seamAvatar');
-  const pxCanvas = $('#pixelCanvas');
-  const pxCtx = pxCanvas.getContext('2d');
-  const SPREAD = 60; // css px the canvas extends past the photo on each side (matches CSS)
-  let pxSrc = null;
-  let pxCells = [];
-  let pxLast = -1;
-
-  const photo = new Image();
-  photo.decoding = 'async';
-  photo.src = 'photo.jpg';
-
-  function buildPixels() {
-    const av = seamAvatar.clientWidth;
-    if (!av || !photo.complete || !photo.naturalWidth) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const size = Math.round(av * dpr);
-    const full = Math.round((av + SPREAD * 2) * dpr);
-    pxCanvas.width = full;
-    pxCanvas.height = full;
-
-    // circular, cover-cropped photo with a white rim, rendered once off-screen
-    const off = document.createElement('canvas');
-    off.width = off.height = size;
-    const o = off.getContext('2d');
-    const iw = photo.naturalWidth;
-    const ih = photo.naturalHeight;
-    const side = Math.min(iw, ih);
-    o.save();
-    o.beginPath();
-    o.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-    o.clip();
-    o.drawImage(photo, (iw - side) / 2, (ih - side) * 0.22, side, side, 0, 0, size, size);
-    o.restore();
-    o.beginPath();
-    o.arc(size / 2, size / 2, size / 2 - 1.5 * dpr, 0, Math.PI * 2);
-    o.lineWidth = 3 * dpr;
-    o.strokeStyle = '#ffffff';
-    o.stroke();
-    pxSrc = off;
-
-    // split into square "pixels"; outer ones tend to go first and fly outward
-    const cell = Math.max(5, Math.round(av / 20)) * dpr;
-    const r = size / 2;
-    pxCells = [];
-    for (let y = 0; y < size; y += cell) {
-      for (let x = 0; x < size; x += cell) {
-        const cx = x + cell / 2 - r;
-        const cy = y + cell / 2 - r;
-        const d = Math.hypot(cx, cy);
-        if (d > r + cell) continue;
-        const ang = Math.atan2(cy, cx) + (Math.random() - 0.5) * 0.9;
-        pxCells.push({
-          x, y,
-          dx: Math.cos(ang),
-          dy: Math.sin(ang) - 0.25,
-          v: (0.35 + Math.random() * 0.65) * SPREAD * dpr,
-          t: 0.72 * (0.55 * Math.random() + 0.45 * (1 - Math.min(1, d / r))),
-          w: Math.min(cell, size - x),
-          h: Math.min(cell, size - y),
-        });
-      }
-    }
-    pxLast = -1;
-    drawPixels(clamp(progress / 0.5, 0, 1));
-  }
-
-  function drawPixels(q) {
-    if (!pxSrc || q === pxLast) return;
-    pxLast = q;
-    const W = pxCanvas.width;
-    const off = (W - pxSrc.width) / 2;
-    pxCtx.clearRect(0, 0, W, W);
-    if (q <= 0) { pxCtx.drawImage(pxSrc, off, off); return; }
-    for (const c of pxCells) {
-      const local = clamp((q - c.t) / 0.28, 0, 1);
-      if (local >= 1) continue;
-      const e = local * local;
-      const s = 1 - local * 0.45;
-      const w = c.w * s;
-      const h = c.h * s;
-      pxCtx.globalAlpha = 1 - local;
-      pxCtx.drawImage(
-        pxSrc, c.x, c.y, c.w, c.h,
-        off + c.x + c.dx * c.v * e + (c.w - w) / 2,
-        off + c.y + c.dy * c.v * e + (c.h - h) / 2,
-        w, h
-      );
-    }
-    pxCtx.globalAlpha = 1;
-  }
-
-  if (photo.complete) buildPixels(); else photo.addEventListener('load', buildPixels);
-  let pxResize = 0;
-  window.addEventListener('resize', () => {
-    clearTimeout(pxResize);
-    pxResize = setTimeout(buildPixels, 150);
-  });
 
   /* ---------- Reveal on scroll ---------- */
   const reveals = $$('.reveal');
@@ -441,10 +549,16 @@
   if (reduceMotion) {
     finalUI();
     finalTerm();
+    finalCi();
     cursor.style.display = 'none';
   }
+  sizeParticles();
+  makeParticles();
+  samplePhotoColours();
   measure();
   updateDoors();
   updateActive();
-  window.addEventListener('load', () => { measure(); onScroll(); });
+  const remeasure = () => { measure(); sizeParticles(); onScroll(); };
+  window.addEventListener('load', remeasure);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
 })();
