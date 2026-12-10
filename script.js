@@ -271,18 +271,20 @@
   }
 
   /* =========================================================
-     Frontend demo: Playwright-style UI test (browser + phone)
+     Frontend demo: neutral wireframe tested like Playwright would
+     (load, fill, submit, visual snapshot, accessibility, mobile)
      ========================================================= */
   const browser = $('#browser');
   const devices = $('#devices');
   const phoneBtn = $('#phoneBtn');
   const phoneTag = $('#phoneTag');
   const cursor = $('#cursor');
-  const inUser = $('#inUser');
-  const inPass = $('#inPass');
-  const btn = $('#btnSignIn');
+  const wf = $('#wf');
+  const wfInput = $('#wfInput');
+  const wfBtn = $('#wfBtn');
+  const wfOk = $('#wfOk');
+  const wfScan = $('#wfScan');
   const toast = $('#toast');
-  const url = $('#browserUrl');
   const steps = $$('#steps li');
 
   let running = false;
@@ -299,75 +301,86 @@
     void cursor.offsetWidth;
     cursor.classList.add('is-click');
   };
+  const showToast = (text) => { toast.textContent = text; toast.classList.add('is-show'); };
+  const hideToast = () => toast.classList.remove('is-show');
 
   const resetUI = () => {
-    browser.classList.remove('is-dash');
-    [inUser, inPass].forEach((i) => { i.classList.remove('is-focus'); $('b', i).textContent = ''; });
-    btn.textContent = 'Sign in';
-    toast.classList.remove('is-show');
-    url.textContent = 'app.shop.test/login';
+    wf.classList.remove('is-loaded', 'is-a11y');
+    wfInput.classList.remove('is-focus');
+    wfInput.style.setProperty('--w', '0%');
+    wfBtn.classList.remove('is-done', 'is-press');
+    wfOk.classList.remove('is-show');
+    wfScan.classList.remove('is-run');
+    hideToast();
     steps.forEach((s) => s.classList.remove('is-done'));
     phoneBtn.classList.remove('is-done', 'is-press');
-    phoneBtn.textContent = 'Pay now';
+    phoneBtn.textContent = '';
     phoneTag.classList.remove('is-done');
   };
   const finalUI = () => {
-    $('b', inUser).textContent = 'qa_lead';
-    $('b', inPass).textContent = '••••••••';
-    browser.classList.add('is-dash');
-    url.textContent = 'app.shop.test/dashboard';
-    toast.classList.add('is-show');
+    wf.classList.add('is-loaded');
+    wfInput.style.setProperty('--w', '70%');
+    wfBtn.classList.add('is-done');
+    wfOk.classList.add('is-show');
+    showToast('✓ 6 passed');
     steps.forEach((s) => s.classList.add('is-done'));
     phoneBtn.classList.add('is-done');
-    phoneBtn.textContent = 'Paid ✓';
+    phoneBtn.textContent = '✓';
     phoneTag.classList.add('is-done');
   };
-
-  async function typeInto(el, text, alive) {
-    const out = $('b', el);
-    for (const ch of text) {
-      if (!alive()) return;
-      out.textContent += ch;
-      await sleep(65 + Math.random() * 60);
-    }
-  }
 
   async function uiLoop(id) {
     const alive = () => running && id === runId;
     while (alive()) {
       resetUI();
       cursor.style.setProperty('--cx', `${Math.round(browser.clientWidth * 0.45)}px`);
-      cursor.style.setProperty('--cy', `${Math.round(browser.clientHeight * 0.85)}px`);
-      await sleep(600); if (!alive()) return;
-      steps[0].classList.add('is-done');
+      cursor.style.setProperty('--cy', `${Math.round(browser.clientHeight * 0.9)}px`);
+      await sleep(500); if (!alive()) return;
 
-      moveTo(inUser); await sleep(800); if (!alive()) return;
-      click(); inUser.classList.add('is-focus');
-      await typeInto(inUser, 'qa_lead', alive); if (!alive()) return;
-      inUser.classList.remove('is-focus'); steps[1].classList.add('is-done');
-
-      moveTo(inPass); await sleep(750); if (!alive()) return;
-      click(); inPass.classList.add('is-focus');
-      await typeInto(inPass, '••••••••', alive); if (!alive()) return;
-      inPass.classList.remove('is-focus'); steps[2].classList.add('is-done');
-
-      moveTo(btn); await sleep(800); if (!alive()) return;
-      click(); btn.classList.add('is-press');
-      await sleep(160); btn.classList.remove('is-press'); btn.textContent = 'Signing in…';
-      await sleep(650); if (!alive()) return;
-      url.textContent = 'app.shop.test/dashboard';
-      browser.classList.add('is-dash'); steps[3].classList.add('is-done');
-      await sleep(550); if (!alive()) return;
-      toast.classList.add('is-show'); steps[4].classList.add('is-done');
+      // 1. page loads: blocks appear one by one
+      wf.classList.add('is-loaded');
       await sleep(700); if (!alive()) return;
+      steps[0].classList.add('is-done'); showToast('✓ page loaded');
 
-      // same flow on the mobile device
+      // 2. fill the text box
+      moveTo(wfInput, 0.35); await sleep(800); if (!alive()) return;
+      hideToast(); click(); wfInput.classList.add('is-focus');
+      for (let w = 10; w <= 70; w += 10) {
+        wfInput.style.setProperty('--w', `${w}%`);
+        await sleep(90); if (!alive()) return;
+      }
+      wfInput.classList.remove('is-focus'); steps[1].classList.add('is-done');
+
+      // 3. submit
+      moveTo(wfBtn, 0.5); await sleep(800); if (!alive()) return;
+      click(); wfBtn.classList.add('is-press');
+      await sleep(160); wfBtn.classList.remove('is-press');
+      wfBtn.classList.add('is-done'); wfOk.classList.add('is-show');
+      steps[2].classList.add('is-done'); showToast('✓ form submitted');
+      await sleep(800); if (!alive()) return;
+
+      // 4. visual regression: scan line, zero pixel diff
+      hideToast();
+      wfScan.classList.remove('is-run'); void wfScan.offsetWidth; wfScan.classList.add('is-run');
+      await sleep(1050); if (!alive()) return;
+      steps[3].classList.add('is-done'); showToast('✓ toHaveScreenshot · 0px diff');
+      await sleep(900); if (!alive()) return;
+
+      // 5. accessibility: focus order badges + outlines
+      hideToast(); wf.classList.add('is-a11y');
+      await sleep(900); if (!alive()) return;
+      steps[4].classList.add('is-done'); showToast('✓ axe · 0 violations');
+      await sleep(900); if (!alive()) return;
+      wf.classList.remove('is-a11y');
+
+      // 6. same flow on a mobile viewport
       moveTo(phoneBtn, 0.55); await sleep(850); if (!alive()) return;
       click(); phoneBtn.classList.add('is-press');
       await sleep(160); phoneBtn.classList.remove('is-press');
-      phoneBtn.classList.add('is-done'); phoneBtn.textContent = 'Paid ✓';
+      phoneBtn.classList.add('is-done'); phoneBtn.textContent = '✓';
       phoneTag.classList.add('is-done');
       if (steps[5]) steps[5].classList.add('is-done');
+      showToast('✓ 6 passed · 1.9s');
       await sleep(3000);
     }
   }
@@ -382,7 +395,7 @@
   const sql = $('#sql');
   const dbRows = $$('#db thead, #db tbody tr, #db .db-foot');
   const stackedQuery = window.matchMedia('(max-width: 820px), (max-height: 820px)');
-  const SQL_KW = /\b(SELECT|FROM|JOIN|ON|WHERE|AND|AS)\b/g;
+  const SQL_KW = /\b(SELECT|FROM|JOIN|ON|WHERE|AND|AS|ORDER|BY)\b/g;
   const highlightSql = (text) =>
     text
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -398,7 +411,7 @@
     el.classList.toggle('is-done', state === 'done');
     $('small', el).textContent = text;
   };
-  const DB_DONE = { postgres: '3 rows', oracle: "'PAID' ✓", snowflake: 'synced ✓', kafka: '1 event' };
+  const DB_DONE = { postgres: '3 checks ✓', oracle: '0 issues', snowflake: 'synced ✓', kafka: 'in order' };
 
   const resetTerm = () => {
     termLines.forEach((l) => l.classList.remove('is-on'));
@@ -458,7 +471,7 @@
       }
       await sleep(450); if (!alive()) return;
       for (let i = 1; i < termLines.length; i++) {
-        // lines 5 and 6 hit Kafka and Oracle: light their icons while "running"
+        // lines 5 (kafka) and 6 (data integrity) hit Kafka and Oracle: light their icons while "running"
         if (i === 5) setDb('kafka', 'active', 'consuming…');
         if (i === 6) setDb('oracle', 'active', 'querying…');
         await sleep(i === 5 || i === 6 ? 650 : i >= termLines.length - 2 ? 420 : 300);
@@ -478,7 +491,8 @@
   const cicd = $('#cicd');
   const ciStages = $$('#cicdStages li:not(.cicd-track)');
   const ciStatus = $('#cicdStatus');
-  const CI_TIME = [500, 900, 800, 1300, 1000, 800, 900, 1100];
+  // commit, build, unit, pact, staging, api·db, e2e, prod
+  const CI_TIME = [500, 900, 800, 800, 1100, 1000, 1300, 1000];
 
   const resetCi = () => {
     ciStages.forEach((s) => s.classList.remove('is-run', 'is-done'));
@@ -489,7 +503,7 @@
   const finalCi = () => {
     ciStages.forEach((s) => s.classList.add('is-done'));
     cicd.style.setProperty('--ci', '1');
-    ciStatus.textContent = '✓ deployed';
+    ciStatus.textContent = '✓ released';
     ciStatus.classList.add('is-ok');
   };
 
@@ -507,7 +521,7 @@
         ciStages[i].classList.remove('is-run');
         ciStages[i].classList.add('is-done');
       }
-      ciStatus.textContent = '✓ deployed · 4m 12s';
+      ciStatus.textContent = '✓ released · 6m 40s';
       ciStatus.classList.add('is-ok');
       await sleep(3200);
     }

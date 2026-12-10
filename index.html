@@ -70,7 +70,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='16' height='32' fill='%237c5cff'/><rect x='16' width='16' height='32' fill='%230b0d12'/><text x='8' y='22' text-anchor='middle' font-family='monospace' font-weight='700' font-size='16' fill='white'>n</text><text x='24' y='22' text-anchor='middle' font-family='monospace' font-weight='700' font-size='16' fill='%2334d399'>k</text></svg>" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
   <a class="skip-link" href="#about">Skip to content</a>
@@ -153,44 +153,42 @@
           <div class="door door-ui">
             <div class="door-inner">
               <p class="door-label"><span class="pip"></span>01 · Frontend</p>
-              <p class="door-title">I test what users <em>see</em>…</p>
+              <p class="door-title">What users <em>see</em>, I verify…</p>
 
               <div class="devices" id="devices">
               <div class="browser" id="browser">
                 <div class="browser-bar">
                   <span class="dots"><i></i><i></i><i></i></span>
-                  <span class="url" id="browserUrl">app.shop.test/login</span>
+                  <span class="url" id="browserUrl">localhost:3000/</span>
                 </div>
                 <div class="browser-body" id="browserBody">
-                  <div class="view view-login" id="viewLogin">
-                    <p class="app-brand">◆ Shopfront</p>
-                    <label class="field"><span>Username</span><span class="input" id="inUser"><b></b><i class="caret"></i></span></label>
-                    <label class="field"><span>Password</span><span class="input" id="inPass"><b></b><i class="caret"></i></span></label>
-                    <span class="app-btn" id="btnSignIn">Sign in</span>
-                  </div>
-                  <div class="view view-dash" id="viewDash">
-                    <p class="app-brand">◆ Shopfront <span class="muted">/ dashboard</span></p>
-                    <p class="dash-hello">Welcome back, qa_lead</p>
-                    <div class="dash-cards">
-                      <span><b>128</b>orders</span><span><b>€9.4k</b>revenue</span><span><b>99.9%</b>uptime</span>
+                  <!-- neutral wireframe: no product, just UI building blocks -->
+                  <div class="wf" id="wf">
+                    <div class="wf-nav"><i class="wf-logo"></i><i></i><i></i><i></i></div>
+                    <div class="wf-hero"><i class="wf-h1"></i><i class="wf-line"></i><i class="wf-line short"></i></div>
+                    <div class="wf-form">
+                      <span class="wf-input" id="wfInput"><b></b><i class="caret"></i><em class="wf-focus">1</em></span>
+                      <span class="wf-btn" id="wfBtn"><em class="wf-focus">2</em></span>
+                      <span class="wf-ok" id="wfOk">✓</span>
                     </div>
-                    <div class="dash-bars"><i style="--h:40%"></i><i style="--h:65%"></i><i style="--h:50%"></i><i style="--h:80%"></i><i style="--h:70%"></i><i style="--h:92%"></i></div>
+                    <div class="wf-cards"><i></i><i></i><i></i></div>
                   </div>
-                  <span class="toast" id="toast">✓ toHaveURL('/dashboard')</span>
+                  <span class="wf-scan" id="wfScan"></span>
+                  <span class="toast" id="toast">✓ passed</span>
                 </div>
               </div>
 
-              <!-- Mobile device with profile -->
+              <!-- Mobile viewport: same wireframe, stacked -->
               <div class="phone" id="phone">
                 <div class="phone-screen">
                   <span class="phone-notch"></span>
                   <p class="phone-status"><span>9:41</span><span class="bars"><i></i><i></i><i></i></span></p>
-                  <p class="phone-app">◆ Shopfront</p>
-                  <div class="phone-product"><i></i><i></i></div>
-                  <p class="phone-name">Order #8841</p>
-                  <p class="phone-role">2 items · €59.90</p>
+                  <span class="pw-bar"></span>
+                  <div class="phone-product"></div>
+                  <span class="pw-line"></span>
+                  <span class="pw-line short"></span>
                   <p class="phone-chips"><span>UI</span><span>API</span><span>DB</span></p>
-                  <span class="phone-btn" id="phoneBtn">Pay now</span>
+                  <span class="phone-btn" id="phoneBtn"></span>
                 </div>
                 <span class="phone-tag" id="phoneTag">iPhone 15 · 393×852</span>
               </div>
@@ -199,12 +197,12 @@
               </div>
 
               <ol class="steps" id="steps">
-                <li><span class="tick"></span><code>page.goto('/login')</code><span class="ms">84ms</span></li>
-                <li><span class="tick"></span><code>fill('#username')</code><span class="ms">31ms</span></li>
-                <li><span class="tick"></span><code>fill('#password')</code><span class="ms">27ms</span></li>
-                <li><span class="tick"></span><code>click('Sign in')</code><span class="ms">112ms</span></li>
-                <li><span class="tick"></span><code>expect(dashboard).toBeVisible()</code><span class="ms">48ms</span></li>
-                <li><span class="tick"></span><code>devices['iPhone 15'] · tap('Pay now')</code><span class="ms">63ms</span></li>
+                <li><span class="tick"></span><code>page.goto('/')</code><span class="ms">84ms</span></li>
+                <li><span class="tick"></span><code>getByRole('textbox').fill()</code><span class="ms">31ms</span></li>
+                <li><span class="tick"></span><code>getByRole('button').click()</code><span class="ms">112ms</span></li>
+                <li><span class="tick"></span><code>expect(page).toHaveScreenshot()</code><span class="ms">0px diff</span></li>
+                <li><span class="tick"></span><code>axe.analyze() · a11y</code><span class="ms">0 issues</span></li>
+                <li><span class="tick"></span><code>devices['iPhone 15'] · tap()</code><span class="ms">63ms</span></li>
               </ol>
             </div>
           </div>
@@ -213,41 +211,41 @@
           <div class="door door-api">
             <div class="door-inner">
               <p class="door-label"><span class="pip"></span>02 · Backend</p>
-              <p class="door-title">…and everything they <em>don’t</em>.</p>
+              <p class="door-title">…and what they <em>don’t</em>, I test.</p>
 
               <div class="backend-stack" id="backendStack">
               <div class="terminal termwin">
-                <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span class="term-title">api-tests — zsh</span></div>
+                <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span class="term-title">backend-tests — zsh</span></div>
                 <div class="term-body" id="term">
-                  <p class="t-cmd"><span class="prompt">❯</span><span class="typed" data-text="mvn test -Papi,contract"></span><i class="caret"></i></p>
-                  <p class="t-row"><span class="ok">✓</span><span>POST /orders</span><span class="v">201 · 142ms</span></p>
-                  <p class="t-row"><span class="ok">✓</span><span>GET /orders/8841</span><span class="v">200 · 38ms</span></p>
-                  <p class="t-row"><span class="ok">✓</span><span>schema order.v2.json</span><span class="v">valid</span></p>
-                  <p class="t-row"><span class="ok">✓</span><span>pact checkout → orders</span><span class="v">verified</span></p>
-                  <p class="t-row"><span class="ok">✓</span><span>kafka orders.created</span><span class="v">1 event</span></p>
-                  <p class="t-row"><span class="ok">✓</span><span>db ORDERS.status</span><span class="v">'PAID'</span></p>
-                  <p class="t-sum">Tests run: 24, Failures: 0, Skipped: 0</p>
+                  <p class="t-cmd"><span class="prompt">❯</span><span class="typed" data-text="mvn verify -Pintegration"></span><i class="caret"></i></p>
+                  <p class="t-row"><span class="ok">✓</span><span>REST API tests</span><span class="v">42 passed</span></p>
+                  <p class="t-row"><span class="ok">✓</span><span>auth &amp; error paths</span><span class="v">18 passed</span></p>
+                  <p class="t-row"><span class="ok">✓</span><span>JSON schema validation</span><span class="v">valid</span></p>
+                  <p class="t-row"><span class="ok">✓</span><span>contract tests (pact)</span><span class="v">12 verified</span></p>
+                  <p class="t-row"><span class="ok">✓</span><span>kafka publish → consume</span><span class="v">in order</span></p>
+                  <p class="t-row"><span class="ok">✓</span><span>data integrity checks</span><span class="v">0 issues</span></p>
+                  <p class="t-sum">Tests run: 96, Failures: 0, Skipped: 0</p>
                   <p class="t-done">BUILD SUCCESS <span class="muted">(3.4s)</span></p>
                 </div>
               </div>
 
-              <!-- Database window: PostgreSQL / SQL validation -->
+              <!-- Database window: generic data-quality query -->
               <div class="terminal dbwin">
-                <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span class="term-title"><span class="pg">PG</span> psql — orders_db @ postgres:5432</span></div>
+                <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span class="term-title"><span class="pg">PG</span> psql — test_db @ postgres:5432</span></div>
                 <div class="db-body" id="db">
-                  <p class="db-q"><span class="prompt">orders_db=#</span> <span class="sql" id="sql" data-sql="SELECT o.id, o.status, p.amount
-  FROM orders o
-  JOIN payments p ON p.order_id = o.id
- WHERE o.customer_id = 42;"></span><i class="caret"></i></p>
+                  <p class="db-q"><span class="prompt">test_db=#</span> <span class="sql" id="sql" data-sql="SELECT check_name, failures
+  FROM data_quality_results
+ WHERE run_id = 42
+ ORDER BY check_name;"></span><i class="caret"></i></p>
                   <table class="db-table">
-                    <thead><tr><th>id</th><th>status</th><th>amount</th></tr></thead>
+                    <thead><tr><th>check_name</th><th>failures</th><th>status</th></tr></thead>
                     <tbody>
-                      <tr><td>8841</td><td class="s-ok">PAID</td><td>59.90</td></tr>
-                      <tr><td>8842</td><td class="s-ok">PAID</td><td>120.00</td></tr>
-                      <tr><td>8843</td><td class="s-wait">PENDING</td><td>15.50</td></tr>
+                      <tr><td>foreign_keys</td><td>0</td><td class="s-ok">PASS</td></tr>
+                      <tr><td>not_null</td><td>0</td><td class="s-ok">PASS</td></tr>
+                      <tr><td>unique_keys</td><td>0</td><td class="s-ok">PASS</td></tr>
                     </tbody>
                   </table>
-                  <p class="db-foot"><span class="muted">(3 rows)</span> <span class="ok">✓ no NULL amounts</span></p>
+                  <p class="db-foot"><span class="muted">(3 rows)</span> <span class="ok">✓ data is clean</span></p>
                 </div>
               </div>
               </div>
@@ -285,11 +283,11 @@
               <li><i></i><span>commit</span></li>
               <li><i></i><span>build</span></li>
               <li><i></i><span>unit</span></li>
-              <li><i></i><span>e2e</span></li>
-              <li><i></i><span>api</span></li>
               <li><i></i><span>pact</span></li>
-              <li><i></i><span>db</span></li>
-              <li><i></i><span>deploy</span></li>
+              <li><i></i><span>staging</span></li>
+              <li><i></i><span>api·db</span></li>
+              <li><i></i><span>e2e</span></li>
+              <li><i></i><span>prod</span></li>
               <li class="cicd-track" aria-hidden="true"><b></b><em></em></li>
             </ol>
             <span class="cicd-status" id="cicdStatus">queued</span>
@@ -599,6 +597,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>
