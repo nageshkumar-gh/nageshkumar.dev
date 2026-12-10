@@ -640,7 +640,8 @@ code, .mono { font-family: var(--mono); }
   opacity: calc(1 - var(--p) * 4); pointer-events: none;
 }
 .name-pill {
-  position: absolute; left: 50%; top: calc(var(--nav-h) + 18px); transform: translateX(-50%);
+  /* sits just under the centre photo */
+  position: absolute; left: 50%; top: calc(50% + var(--av) / 2 + 18px); transform: translateX(-50%);
   display: flex; align-items: center; gap: 0; z-index: 2; white-space: nowrap;
   border-radius: 999px; overflow: hidden; box-shadow: 0 8px 24px -8px rgba(0, 0, 0, .35);
   font-size: 13.5px; opacity: calc(1 - var(--p) * 3);
@@ -902,21 +903,15 @@ details li::before { content: '✓'; position: absolute; left: 0; top: 0; color:
   /* photo sits on the horizontal seam with role (left) and name (right) beside it */
   .js .doors { --av: 92px; }
   .door-ui .door-inner { padding-bottom: calc(var(--av) / 2 + 12px); }
-  .door-api .door-inner { padding-top: calc(var(--av) / 2 + 12px); }
+  .door-api .door-inner { padding-top: calc(var(--av) / 2 + 42px); } /* room for the name pill under the photo */
   .browser-body { height: 180px; }
   .door-api .term-body, .db-body { height: 158px; }
   .term-body { font-size: 10.5px; line-height: 1.45; padding: 7px 12px; }
   .db-body { font-size: 10px; line-height: 1.45; padding: 7px 12px; }
   .db-table { font-size: 10px; margin-top: 3px; }
   .door-api .door-inner { gap: 8px; }
-  .name-pill {
-    top: 50%; bottom: auto; transform: translate(-50%, -50%);
-    width: calc(100% - 20px); display: grid; grid-template-columns: 1fr calc(var(--av) + 24px) 1fr; align-items: center;
-    background: none; box-shadow: none; overflow: visible; border-radius: 0; font-size: 11px;
-  }
-  .name-pill strong, .name-pill span { padding: 5px 10px; border-radius: 999px; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .4); }
-  .name-pill strong { grid-column: 3; grid-row: 1; justify-self: start; }
-  .name-pill span { grid-column: 1; grid-row: 1; justify-self: end; white-space: normal; max-width: 104px; text-align: center; line-height: 1.2; border-radius: 12px; }
+  .name-pill { top: calc(50% + var(--av) / 2 + 8px); font-size: 11px; }
+  .name-pill strong, .name-pill span { padding: 4px 10px; }
   .scroll-hint { display: none; }
 
   .db-row { padding: 6px 4px 5px; gap: 4px; }
@@ -953,7 +948,6 @@ details li::before { content: '✓'; position: absolute; left: 0; top: 0; color:
 }
 
 @media (max-width: 340px) {
-  .name-pill span { display: none; }
   .cta .btn { flex: 1 1 auto; justify-content: center; }
 }
 
