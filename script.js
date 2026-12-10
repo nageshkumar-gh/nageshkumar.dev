@@ -65,8 +65,6 @@
 
   // flight path: start box on the seam -> About portrait circle (stage-relative px)
   const fly = { sx: 0, sy: 0, sw: 100, ex: 0, ey: 0, ew: 280 };
-  // live flyer geometry, read by the particle loop
-  const flyState = { cx: 0, cy: 0, r: 50, t: 0 };
 
   const measure = () => {
     introStart = intro.offsetTop;
@@ -91,11 +89,61 @@
     flyer.style.setProperty('--fx', `${x.toFixed(1)}px`);
     flyer.style.setProperty('--fy', `${y.toFixed(1)}px`);
     flyer.style.setProperty('--fk', (size / fly.ew).toFixed(4));
-    flyState.cx = x + size / 2;
-    flyState.cy = y + size / 2;
-    flyState.r = size / 2;
-    flyState.t = t;
+    updateLocator(x, y, size, t);
   };
+
+  /* ---------- Playwright-style locator highlight that follows the photo ---------- */
+  const locator = $('#locator');
+  const locLabel = $('#locLabel');
+  const locSize = $('#locSize');
+  const navBar = $('#nav');
+  const LOC_PAD = 14;
+  let locPass = null;
+  let locSizeText = '';
+  let labelW = 0;
+  let labelH = 0;
+  let sizeW = 0;
+
+  const locateText = () => (window.innerWidth < 600
+    ? "getByRole('img', { name: 'Nagesh' })"
+    : "getByRole('img', { name: 'Nagesh Kumar' })");
+  const measureLabels = () => {
+    labelW = locLabel.offsetWidth;
+    labelH = locLabel.offsetHeight;
+    sizeW = locSize.offsetWidth;
+  };
+
+  function updateLocator(x, y, size, t) {
+    const pass = t >= 0.97;
+    if (pass !== locPass) {
+      locPass = pass;
+      locator.classList.toggle('is-pass', pass);
+      locLabel.textContent = pass ? '✓ toBeVisible()' : locateText();
+      measureLabels();
+    }
+    const s = Math.round(size);
+    const txt = `${s} × ${s}`;
+    if (txt !== locSizeText) { locSizeText = txt; locSize.textContent = txt; sizeW = locSize.offsetWidth; }
+
+    const bx = x - LOC_PAD;
+    const by = y - LOC_PAD;
+    const bw = size + LOC_PAD * 2;
+    locator.style.setProperty('--lx', `${bx.toFixed(1)}px`);
+    locator.style.setProperty('--ly', `${by.toFixed(1)}px`);
+    locator.style.setProperty('--lw', `${bw.toFixed(1)}px`);
+
+    // size tag under the bottom-right corner
+    locator.style.setProperty('--sx', `${(bx + bw - sizeW).toFixed(1)}px`);
+    locator.style.setProperty('--sy', `${(by + bw + 6).toFixed(1)}px`);
+
+    // label centred above the box, kept on screen; drops below if it would hit the nav
+    const stageW = stage.clientWidth;
+    const tx = clamp(bx + bw / 2 - labelW / 2, 8, Math.max(8, stageW - labelW - 8));
+    let ty = by - labelH - 10;
+    if (ty < (navBar ? navBar.offsetHeight : 60) + 6) ty = by + bw + 28;
+    locator.style.setProperty('--tx', `${tx.toFixed(1)}px`);
+    locator.style.setProperty('--ty', `${ty.toFixed(1)}px`);
+  }
 
   const updateDoors = () => {
     progress = clamp((window.scrollY - introStart) / introDist, 0, 1);
@@ -152,123 +200,9 @@
   let resizeTimer = 0;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { measure(); sizeParticles(); onScroll(); }, 120);
+    resizeTimer = setTimeout(() => { locPass = null; measure(); onScroll(); }, 120);
   });
   document.addEventListener('visibilitychange', () => updateDoors());
-
-  /* =========================================================
-     Pixels orbiting / trailing the photo (canvas)
-     ========================================================= */
-  const pCanvas = $('#particles');
-  const pCtx = pCanvas.getContext('2d');
-  const BRAND = ['#8b7bff', '#34d399', '#b3a8ff', '#7fe0bd', '#ffffff'];
-  let particles = [];
-  let palette = BRAND.slice();
-  let pW = 0;
-  let pH = 0;
-  let pRunning = false;
-  let pLast = 0;
-
-  function sizeParticles() {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    pW = pCanvas.clientWidth;
-    pH = pCanvas.clientHeight;
-    pCanvas.width = Math.round(pW * dpr);
-    pCanvas.height = Math.round(pH * dpr);
-    pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  function samplePhotoColours() {
-    const img = new Image();
-    img.src = 'photo.jpg';
-    const take = () => {
-      try {
-        const c = document.createElement('canvas');
-        c.width = c.height = 40;
-        const x = c.getContext('2d');
-        const side = Math.min(img.naturalWidth, img.naturalHeight);
-        x.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) * 0.22, side, side, 0, 0, 40, 40);
-        const data = x.getImageData(0, 0, 40, 40).data;
-        const cols = [];
-        for (let i = 0; i < 90; i++) {
-          const a = Math.random() * Math.PI * 2;
-          const d = Math.random() * 19;
-          const px = Math.round(20 + Math.cos(a) * d);
-          const py = Math.round(20 + Math.sin(a) * d);
-          const o = (py * 40 + px) * 4;
-          cols.push(`rgb(${data[o]},${data[o + 1]},${data[o + 2]})`);
-        }
-        palette = cols;
-        particles.forEach((p) => { if (!p.brand) p.col = palette[(Math.random() * palette.length) | 0]; });
-      } catch (e) { /* canvas unreadable (e.g. file://): keep brand colours */ }
-    };
-    if (img.complete && img.naturalWidth) take(); else img.addEventListener('load', take);
-  }
-
-  function makeParticles() {
-    const n = window.innerWidth < 821 ? 70 : 130;
-    const small = window.innerWidth < 821;
-    particles = Array.from({ length: n }, () => {
-      const brand = Math.random() < 0.25;
-      return {
-        a: Math.random() * Math.PI * 2,
-        w: (0.35 + Math.random() * 0.9) * (Math.random() < 0.5 ? -1 : 1),
-        r0: Math.random(),
-        s: small ? 1.5 + Math.random() * 3 : 2 + Math.random() * 4.5,
-        k: 0.05 + Math.random() * 0.15,
-        th: Math.random(),
-        brand,
-        col: brand ? BRAND[(Math.random() * BRAND.length) | 0] : palette[(Math.random() * palette.length) | 0],
-        x: null,
-        y: null,
-      };
-    });
-  }
-
-  // how many pixels are out: a few at rest, a swarm mid-flight, none once landed
-  const intensity = (t) => {
-    if (t >= 1) return 0;
-    const base = 0.35 + 0.65 * Math.sin(Math.PI * t);
-    return t > 0.8 ? base * (1 - t) / 0.2 : base;
-  };
-
-  function particleFrame(now) {
-    if (!pRunning) return;
-    const dt = Math.min(0.05, (now - (pLast || now)) / 1000);
-    pLast = now;
-    pCtx.clearRect(0, 0, pW, pH);
-    const { cx, cy, r, t } = flyState;
-    const I = intensity(t);
-    const follow = Math.min(1, dt * 60);
-    for (const p of particles) {
-      p.a += p.w * dt * (1 + 2.5 * I);
-      const dist = r + 5 + p.r0 * (10 + 55 * I);
-      const tx = cx + Math.cos(p.a) * dist;
-      const ty = cy + Math.sin(p.a) * dist * 0.92;
-      if (p.x === null) { p.x = tx; p.y = ty; }
-      // lagging follow = pixels trail behind the photo while it moves
-      p.x += (tx - p.x) * p.k * follow;
-      p.y += (ty - p.y) * p.k * follow;
-      const alpha = clamp((I - p.th * 0.9) * 3, 0, 1);
-      if (alpha <= 0.01) continue;
-      pCtx.globalAlpha = alpha;
-      pCtx.fillStyle = p.col;
-      pCtx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
-    }
-    pCtx.globalAlpha = 1;
-    requestAnimationFrame(particleFrame);
-  }
-
-  function setParticles(on) {
-    if (reduceMotion || on === pRunning) return;
-    pRunning = on;
-    if (on) {
-      pLast = 0;
-      requestAnimationFrame(particleFrame);
-    } else {
-      pCtx.clearRect(0, 0, pW, pH);
-    }
-  }
 
   /* =========================================================
      Frontend demo: neutral wireframe tested like Playwright would
@@ -529,7 +463,6 @@
 
   /* ---------- Start / stop all intro animations ---------- */
   function setDemoRunning(on) {
-    setParticles(on);
     if (reduceMotion || on === running) return;
     running = on;
     runId += 1;
@@ -566,13 +499,10 @@
     finalCi();
     cursor.style.display = 'none';
   }
-  sizeParticles();
-  makeParticles();
-  samplePhotoColours();
   measure();
   updateDoors();
   updateActive();
-  const remeasure = () => { measure(); sizeParticles(); onScroll(); };
+  const remeasure = () => { locPass = null; measure(); onScroll(); };
   window.addEventListener('load', remeasure);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
 })();

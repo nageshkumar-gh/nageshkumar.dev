@@ -70,7 +70,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='16' height='32' fill='%237c5cff'/><rect x='16' width='16' height='32' fill='%230b0d12'/><text x='8' y='22' text-anchor='middle' font-family='monospace' font-weight='700' font-size='16' fill='white'>n</text><text x='24' y='22' text-anchor='middle' font-family='monospace' font-weight='700' font-size='16' fill='%2334d399'>k</text></svg>" />
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="style.css?v=8" />
 </head>
 <body>
   <a class="skip-link" href="#about">Skip to content</a>
@@ -296,8 +296,12 @@
           <p class="scroll-hint">Scroll to open both sides <span class="arrow">↓</span></p>
         </div>
 
-        <!-- Photo that flies from the centre seam to the About portrait, with pixels trailing it -->
-        <canvas class="particles" id="particles" aria-hidden="true"></canvas>
+        <!-- Photo that flies from the centre seam to the About portrait, highlighted like a Playwright locator -->
+        <div class="locator" id="locator" aria-hidden="true">
+          <span class="loc-box"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></span>
+          <span class="loc-size" id="locSize">168 × 168</span>
+          <code class="loc-label" id="locLabel">getByRole('img', { name: 'Nagesh Kumar' })</code>
+        </div>
         <span class="ring-photo flyer" id="flyer" aria-hidden="true"><img src="photo.jpg" alt="" width="580" height="720" /></span>
       </div>
       <div class="intro-spacer" id="introSpacer"></div>
@@ -597,6 +601,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=7"></script>
+  <script src="script.js?v=8"></script>
 </body>
 </html>
