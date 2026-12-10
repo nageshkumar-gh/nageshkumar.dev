@@ -317,12 +317,12 @@ code, .mono { font-family: var(--mono); }
 .door-inner { position: relative; z-index: 1; }
 /* as the halves open, their inner (leading) edges feather away first */
 .door-ui {
-  -webkit-mask-image: linear-gradient(to left, transparent calc(var(--p) * 28%), #000 calc(var(--p) * 85% + 1px));
-  mask-image: linear-gradient(to left, transparent calc(var(--p) * 28%), #000 calc(var(--p) * 85% + 1px));
+  -webkit-mask-image: linear-gradient(to left, transparent calc(var(--p) * 28% - 1px), #000 calc(var(--p) * 85%));
+  mask-image: linear-gradient(to left, transparent calc(var(--p) * 28% - 1px), #000 calc(var(--p) * 85%));
 }
 .door-api {
-  -webkit-mask-image: linear-gradient(to right, transparent calc(var(--p) * 28%), #000 calc(var(--p) * 85% + 1px));
-  mask-image: linear-gradient(to right, transparent calc(var(--p) * 28%), #000 calc(var(--p) * 85% + 1px));
+  -webkit-mask-image: linear-gradient(to right, transparent calc(var(--p) * 28% - 1px), #000 calc(var(--p) * 85%));
+  mask-image: linear-gradient(to right, transparent calc(var(--p) * 28% - 1px), #000 calc(var(--p) * 85%));
 }
 .door-inner {
   height: 100%; max-width: 540px; margin: 0 auto;
@@ -631,11 +631,13 @@ code, .mono { font-family: var(--mono); }
 
 
 /* Seam & overlays */
-.js .seam { display: none; } /* halves blend into one gradient, so no dividing line */
+/* soft blur band over the middle so the two halves melt together (no hard line) */
 .seam {
-  position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; transform: translateX(-1px);
-  background: linear-gradient(180deg, transparent, var(--door-ui-accent) 30%, var(--door-api-accent) 70%, transparent);
-  opacity: calc(1 - var(--p) * 4);
+  position: absolute; top: 0; bottom: 0; left: 50%; width: 72px; transform: translateX(-50%); z-index: 1;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 50%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 50%, transparent);
+  opacity: calc(1 - var(--p) * 4); pointer-events: none;
 }
 .name-pill {
   position: absolute; left: 50%; top: calc(var(--nav-h) + 18px); transform: translateX(-50%);
@@ -857,12 +859,12 @@ details li::before { content: '✓'; position: absolute; left: 0; top: 0; color:
   .door-api::before { background-size: 100% 200%; background-position: 0 100%; }
   .door-api { top: calc(50% - 1px); height: calc(50% + 1px); }
   .door-ui {
-    -webkit-mask-image: linear-gradient(to top, transparent calc(var(--p) * 28%), #000 calc(var(--p) * 85% + 1px));
-    mask-image: linear-gradient(to top, transparent calc(var(--p) * 28%), #000 calc(var(--p) * 85% + 1px));
+    -webkit-mask-image: linear-gradient(to top, transparent calc(var(--p) * 28% - 1px), #000 calc(var(--p) * 85%));
+    mask-image: linear-gradient(to top, transparent calc(var(--p) * 28% - 1px), #000 calc(var(--p) * 85%));
   }
   .door-api {
-    -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--p) * 28%), #000 calc(var(--p) * 85% + 1px));
-    mask-image: linear-gradient(to bottom, transparent calc(var(--p) * 28%), #000 calc(var(--p) * 85% + 1px));
+    -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--p) * 28% - 1px), #000 calc(var(--p) * 85%));
+    mask-image: linear-gradient(to bottom, transparent calc(var(--p) * 28% - 1px), #000 calc(var(--p) * 85%));
   }
   .door-inner { padding: calc(var(--nav-h) + 14px) 16px 26px; gap: 10px; justify-content: flex-end; max-width: 520px; }
   .door-api .door-inner { padding: 30px 16px 16px; justify-content: flex-start; }
@@ -893,8 +895,9 @@ details li::before { content: '✓'; position: absolute; left: 0; top: 0; color:
   .toast { bottom: 8px; font-size: 10px; }
   .steps, .door-label { display: none; }
   .seam {
-    top: 50%; bottom: auto; left: 0; right: 0; width: auto; height: 2px; transform: translateY(-1px);
-    background: linear-gradient(90deg, transparent, var(--door-ui-accent) 30%, var(--door-api-accent) 70%, transparent);
+    top: 50%; bottom: auto; left: 0; right: 0; width: auto; height: 64px; transform: translateY(-50%);
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 50%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 50%, transparent);
   }
   /* photo sits on the horizontal seam with role (left) and name (right) beside it */
   .js .doors { --av: 92px; }
