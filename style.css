@@ -620,7 +620,7 @@ code, .mono { font-family: var(--mono); }
 .cicd-stages li.is-done i { background: var(--door-api-accent); border-color: var(--door-api-accent); }
 .cicd-stages li.is-done i::before { content: '✓'; font-weight: 800; }
 @keyframes runPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(245, 184, 74, .5); } 50% { box-shadow: 0 0 0 6px rgba(245, 184, 74, 0); } }
-.cicd-track { position: absolute; left: 6.25%; right: 6.25%; top: 6px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .12); }
+.cicd-track { position: absolute; left: calc(100% / 14); right: calc(100% / 14); /* half a column of 7 stages */ top: 6px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .12); }
 .cicd-track b { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--ci, 0) * 100%); border-radius: 2px; background: linear-gradient(90deg, #8b7bff, #34d399); transition: width .6s ease; }
 .cicd-track em {
   position: absolute; top: 50%; left: calc(var(--ci, 0) * 100%); width: 10px; height: 10px; margin: -5px 0 0 -5px;

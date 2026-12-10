@@ -583,8 +583,8 @@
   const cicd = $('#cicd');
   const ciStages = $$('#cicdStages li:not(.cicd-track)');
   const ciStatus = $('#cicdStatus');
-  // commit, build, unit, pact, staging, api·db, e2e, prod
-  const CI_TIME = [500, 900, 800, 800, 1100, 1000, 1300, 1000];
+  // commit, build, unit, pact, api·db, e2e, prod
+  const CI_TIME = [500, 900, 800, 800, 1000, 1300, 1000];
 
   const resetCi = () => {
     ciStages.forEach((s) => s.classList.remove('is-run', 'is-done'));
