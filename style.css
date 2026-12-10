@@ -220,6 +220,8 @@ code, .mono { font-family: var(--mono); }
   border-radius: 50%; object-fit: cover; object-position: 50% 22%; border: 4px solid #fff;
 }
 .portrait-circle { width: 100%; }
+/* About portrait: keep the gradient ring but no spinning */
+.portrait-circle::before { animation: none; }
 /* until the photo lands, the About slot is empty and the flyer stands in for it */
 .js .intro:not(.is-landed) .portrait-circle { visibility: hidden; }
 
