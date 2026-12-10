@@ -65,6 +65,8 @@
     intro.style.setProperty('--p', ease(progress).toFixed(4));
     const open = progress >= 1;
     doors.classList.toggle('is-open', open);
+    // photo is fully dissolved by the time the doors are half open
+    drawPixels(clamp(progress / 0.5, 0, 1));
     setDemoRunning(!open && !document.hidden);
   };
 
@@ -167,7 +169,7 @@
     url.textContent = 'app.shop.test/login';
     steps.forEach((s) => s.classList.remove('is-done'));
     phoneBtn.classList.remove('is-done', 'is-press');
-    phoneBtn.textContent = 'Connect';
+    phoneBtn.textContent = 'Pay now';
     phoneTag.classList.remove('is-done');
   };
   const finalUI = () => {
@@ -178,7 +180,7 @@
     toast.classList.add('is-show');
     steps.forEach((s) => s.classList.add('is-done'));
     phoneBtn.classList.add('is-done');
-    phoneBtn.textContent = 'Connected ✓';
+    phoneBtn.textContent = 'Paid ✓';
     phoneTag.classList.add('is-done');
   };
 
@@ -224,7 +226,7 @@
       moveTo(phoneBtn, 0.55); await sleep(850); if (!alive()) return;
       click(); phoneBtn.classList.add('is-press');
       await sleep(160); phoneBtn.classList.remove('is-press');
-      phoneBtn.classList.add('is-done'); phoneBtn.textContent = 'Connected ✓';
+      phoneBtn.classList.add('is-done'); phoneBtn.textContent = 'Paid ✓';
       phoneTag.classList.add('is-done');
       if (steps[5]) steps[5].classList.add('is-done');
       await sleep(3000);
@@ -315,6 +317,106 @@
       termLoop(runId);
     }
   }
+
+  /* ---------- Centre photo: pixel dissolve on scroll ---------- */
+  const seamAvatar = $('#seamAvatar');
+  const pxCanvas = $('#pixelCanvas');
+  const pxCtx = pxCanvas.getContext('2d');
+  const SPREAD = 60; // css px the canvas extends past the photo on each side (matches CSS)
+  let pxSrc = null;
+  let pxCells = [];
+  let pxLast = -1;
+
+  const photo = new Image();
+  photo.decoding = 'async';
+  photo.src = 'photo.jpg';
+
+  function buildPixels() {
+    const av = seamAvatar.clientWidth;
+    if (!av || !photo.complete || !photo.naturalWidth) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const size = Math.round(av * dpr);
+    const full = Math.round((av + SPREAD * 2) * dpr);
+    pxCanvas.width = full;
+    pxCanvas.height = full;
+
+    // circular, cover-cropped photo with a white rim, rendered once off-screen
+    const off = document.createElement('canvas');
+    off.width = off.height = size;
+    const o = off.getContext('2d');
+    const iw = photo.naturalWidth;
+    const ih = photo.naturalHeight;
+    const side = Math.min(iw, ih);
+    o.save();
+    o.beginPath();
+    o.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+    o.clip();
+    o.drawImage(photo, (iw - side) / 2, (ih - side) * 0.22, side, side, 0, 0, size, size);
+    o.restore();
+    o.beginPath();
+    o.arc(size / 2, size / 2, size / 2 - 1.5 * dpr, 0, Math.PI * 2);
+    o.lineWidth = 3 * dpr;
+    o.strokeStyle = '#ffffff';
+    o.stroke();
+    pxSrc = off;
+
+    // split into square "pixels"; outer ones tend to go first and fly outward
+    const cell = Math.max(5, Math.round(av / 20)) * dpr;
+    const r = size / 2;
+    pxCells = [];
+    for (let y = 0; y < size; y += cell) {
+      for (let x = 0; x < size; x += cell) {
+        const cx = x + cell / 2 - r;
+        const cy = y + cell / 2 - r;
+        const d = Math.hypot(cx, cy);
+        if (d > r + cell) continue;
+        const ang = Math.atan2(cy, cx) + (Math.random() - 0.5) * 0.9;
+        pxCells.push({
+          x, y,
+          dx: Math.cos(ang),
+          dy: Math.sin(ang) - 0.25,
+          v: (0.35 + Math.random() * 0.65) * SPREAD * dpr,
+          t: 0.72 * (0.55 * Math.random() + 0.45 * (1 - Math.min(1, d / r))),
+          w: Math.min(cell, size - x),
+          h: Math.min(cell, size - y),
+        });
+      }
+    }
+    pxLast = -1;
+    drawPixels(clamp(progress / 0.5, 0, 1));
+  }
+
+  function drawPixels(q) {
+    if (!pxSrc || q === pxLast) return;
+    pxLast = q;
+    const W = pxCanvas.width;
+    const off = (W - pxSrc.width) / 2;
+    pxCtx.clearRect(0, 0, W, W);
+    if (q <= 0) { pxCtx.drawImage(pxSrc, off, off); return; }
+    for (const c of pxCells) {
+      const local = clamp((q - c.t) / 0.28, 0, 1);
+      if (local >= 1) continue;
+      const e = local * local;
+      const s = 1 - local * 0.45;
+      const w = c.w * s;
+      const h = c.h * s;
+      pxCtx.globalAlpha = 1 - local;
+      pxCtx.drawImage(
+        pxSrc, c.x, c.y, c.w, c.h,
+        off + c.x + c.dx * c.v * e + (c.w - w) / 2,
+        off + c.y + c.dy * c.v * e + (c.h - h) / 2,
+        w, h
+      );
+    }
+    pxCtx.globalAlpha = 1;
+  }
+
+  if (photo.complete) buildPixels(); else photo.addEventListener('load', buildPixels);
+  let pxResize = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(pxResize);
+    pxResize = setTimeout(buildPixels, 150);
+  });
 
   /* ---------- Reveal on scroll ---------- */
   const reveals = $$('.reveal');

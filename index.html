@@ -70,7 +70,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='16' height='32' fill='%237c5cff'/><rect x='16' width='16' height='32' fill='%230b0d12'/><text x='8' y='22' text-anchor='middle' font-family='monospace' font-weight='700' font-size='16' fill='white'>n</text><text x='24' y='22' text-anchor='middle' font-family='monospace' font-weight='700' font-size='16' fill='%2334d399'>k</text></svg>" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
   <a class="skip-link" href="#about">Skip to content</a>
@@ -185,11 +185,12 @@
                 <div class="phone-screen">
                   <span class="phone-notch"></span>
                   <p class="phone-status"><span>9:41</span><span class="bars"><i></i><i></i><i></i></span></p>
-                  <div class="avatar"><img src="photo.jpg" alt="" width="580" height="720" /></div>
-                  <p class="phone-name">Nagesh Kumar</p>
-                  <p class="phone-role">Lead QA Automation</p>
+                  <p class="phone-app">◆ Shopfront</p>
+                  <div class="phone-product"><i></i><i></i></div>
+                  <p class="phone-name">Order #8841</p>
+                  <p class="phone-role">2 items · €59.90</p>
                   <p class="phone-chips"><span>UI</span><span>API</span><span>DB</span></p>
-                  <span class="phone-btn" id="phoneBtn">Connect</span>
+                  <span class="phone-btn" id="phoneBtn">Pay now</span>
                 </div>
                 <span class="phone-tag" id="phoneTag">iPhone 15 · 393×852</span>
               </div>
@@ -203,7 +204,7 @@
                 <li><span class="tick"></span><code>fill('#password')</code><span class="ms">27ms</span></li>
                 <li><span class="tick"></span><code>click('Sign in')</code><span class="ms">112ms</span></li>
                 <li><span class="tick"></span><code>expect(dashboard).toBeVisible()</code><span class="ms">48ms</span></li>
-                <li><span class="tick"></span><code>devices['iPhone 15'] · tap('Connect')</code><span class="ms">63ms</span></li>
+                <li><span class="tick"></span><code>devices['iPhone 15'] · tap('Pay now')</code><span class="ms">63ms</span></li>
               </ol>
             </div>
           </div>
@@ -258,6 +259,9 @@
           </div>
 
           <div class="seam"></div>
+          <div class="seam-avatar" id="seamAvatar">
+            <canvas id="pixelCanvas" width="1" height="1"></canvas>
+          </div>
           <p class="name-pill"><strong>Nagesh Kumar</strong><span>Lead QA Automation Engineer</span></p>
           <p class="scroll-hint">Scroll to open both sides <span class="arrow">↓</span></p>
         </div>
@@ -559,6 +563,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=4"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>
