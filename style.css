@@ -286,6 +286,7 @@ code, .mono { font-family: var(--mono); }
 /* Doors */
 .doors { display: none; }
 .js .doors {
+  --split-grad: linear-gradient(90deg, #eef0f8 0%, #e3dff8 26%, #9d92ea 42%, #5a4fb8 48%, #1f6b55 53%, #0c2a21 63%, #07090d 80%);
   display: block; position: absolute; inset: 0 0 auto 0; height: 100vh; height: 100svh;
   z-index: 5; pointer-events: none;
 }
@@ -298,8 +299,10 @@ code, .mono { font-family: var(--mono); }
   left: 0;
   transform: translateX(calc(var(--p) * -101%));
   background-color: var(--door-ui-bg);
-  background-image: radial-gradient(rgba(20, 24, 33, 0.09) 1px, transparent 1.2px);
-  background-size: 18px 18px;
+  /* one gradient spans both halves: light frontend blends through violet and green into the dark backend */
+  background-image: radial-gradient(rgba(20, 24, 33, 0.07) 1px, transparent 1.2px), var(--split-grad);
+  background-size: 18px 18px, 200% 100%;
+  background-position: 0 0, 0 0;
   color: var(--door-ui-ink);
   box-shadow: inset -1px 0 0 rgba(20, 24, 33, 0.08);
 }
@@ -307,8 +310,9 @@ code, .mono { font-family: var(--mono); }
   right: 0;
   transform: translateX(calc(var(--p) * 101%));
   background-color: var(--door-api-bg);
-  background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 100% 4px;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px), var(--split-grad);
+  background-size: 100% 4px, 200% 100%;
+  background-position: 0 0, 100% 0;
   color: var(--door-api-ink);
 }
 .door-inner {
@@ -837,6 +841,10 @@ details li::before { content: '✓'; position: absolute; left: 0; top: 0; color:
   .door { width: 100%; height: 50%; left: 0; right: 0; bottom: auto; }
   .door-ui { top: 0; transform: translateY(calc(var(--p) * -101%)); box-shadow: inset 0 -1px 0 rgba(20, 24, 33, 0.08); }
   .door-api { top: 50%; transform: translateY(calc(var(--p) * 101%)); }
+  /* stacked on phones: the same blend runs top (frontend) to bottom (backend) */
+  .js .doors { --split-grad: linear-gradient(180deg, #eef0f8 0%, #e3dff8 26%, #9d92ea 42%, #5a4fb8 48%, #1f6b55 53%, #0c2a21 63%, #07090d 80%); }
+  .door-ui { background-size: 18px 18px, 100% 200%; background-position: 0 0, 0 0; }
+  .door-api { background-size: 100% 4px, 100% 200%; background-position: 0 0, 0 100%; }
   .door-inner { padding: calc(var(--nav-h) + 14px) 16px 26px; gap: 10px; justify-content: flex-end; max-width: 520px; }
   .door-api .door-inner { padding: 30px 16px 16px; justify-content: flex-start; }
   .door-title { font-size: 22px; }
