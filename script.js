@@ -293,6 +293,45 @@
     navItems.forEach((item) => item.a.classList.toggle('active', item === active));
   };
 
+  /* ---------- Smooth wheel scrolling (mouse / trackpad) ----------
+     The wheel sets a target; the page glides towards it, so big wheel
+     jumps and fast flicks scroll the sections gently. Touch, keyboard,
+     scrollbar and anchor jumps stay native. */
+  const SCROLL_EASE = 0.14;   // seconds to cover ~63% of the remaining distance
+  const WHEEL_SPEED = 0.7;    // fraction of the native wheel distance
+  let sTarget = window.scrollY;
+  let sCur = window.scrollY;
+  let sRaf = 0;
+  let sLast = 0;
+  let sSelf = false;
+  const maxScroll = () => document.documentElement.scrollHeight - window.innerHeight;
+  const smoothStep = (now) => {
+    const dt = Math.min(0.05, (now - (sLast || now)) / 1000) || 0.016;
+    sLast = now;
+    sCur += (sTarget - sCur) * (1 - Math.exp(-dt / SCROLL_EASE));
+    if (Math.abs(sTarget - sCur) < 0.5) sCur = sTarget;
+    sSelf = true;
+    window.scrollTo({ top: sCur, behavior: 'instant' });
+    if (sCur !== sTarget) sRaf = requestAnimationFrame(smoothStep);
+    else { sRaf = 0; sLast = 0; }
+  };
+  if (!reduceMotion && window.matchMedia('(pointer: fine)').matches) {
+    window.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (navLinks && navLinks.classList.contains('open')) return;
+      e.preventDefault();
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+      if (!sRaf) sCur = window.scrollY;
+      sTarget = clamp(sTarget + e.deltaY * unit * WHEEL_SPEED, 0, maxScroll());
+      if (!sRaf) sRaf = requestAnimationFrame(smoothStep);
+    }, { passive: false });
+    window.addEventListener('scroll', () => {
+      // keep in sync when something else scrolls (keyboard, scrollbar, links)
+      if (sSelf) { sSelf = false; return; }
+      if (!sRaf) { sTarget = window.scrollY; sCur = sTarget; }
+    }, { passive: true });
+  }
+
   /* ---------- Scroll loop ---------- */
   let ticking = false;
   const onScroll = () => {
