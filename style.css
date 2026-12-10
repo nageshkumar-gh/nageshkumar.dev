@@ -222,6 +222,9 @@ code, .mono { font-family: var(--mono); }
 .portrait-circle { width: 100%; }
 /* About portrait: keep the gradient ring but no spinning */
 .portrait-circle::before { animation: none; }
+/* keep it a true circle inside the flex column (the 580x720 photo was stretching it into an oval) */
+.portrait-circle { flex: none; align-self: stretch; min-height: 0; aspect-ratio: 1 / 1; }
+.portrait-circle img { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* until the photo lands, the About slot is empty and the flyer stands in for it */
 .js .intro:not(.is-landed) .portrait-circle { visibility: hidden; }
 
