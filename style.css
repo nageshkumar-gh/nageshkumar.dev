@@ -298,22 +298,23 @@ code, .mono { font-family: var(--mono); }
 .door-ui {
   left: 0;
   transform: translateX(calc(var(--p) * -101%));
-  background-color: var(--door-ui-bg);
-  /* one gradient spans both halves: light frontend blends through violet and green into the dark backend */
-  background-image: var(--split-grad);
-  background-size: 200% 100%;
-  background-position: 0 0;
   color: var(--door-ui-ink);
 }
 .door-api {
   right: 0; width: calc(50% + 1px); /* 1px overlap hides the sub-pixel gap */
   transform: translateX(calc(var(--p) * 101%));
-  background-color: var(--door-api-bg);
-  background-image: var(--split-grad);
-  background-size: 200% 100%;
-  background-position: 100% 0;
   color: var(--door-api-ink);
 }
+/* one gradient spans both halves (light frontend -> violet -> green -> dark backend);
+   it dissolves as the halves open, revealing About behind */
+.door::before {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: var(--split-grad); background-size: 200% 100%;
+  opacity: calc(1 - var(--p) * 1.35);
+}
+.door-ui::before { background-position: 0 0; }
+.door-api::before { background-position: 100% 0; }
+.door-inner { position: relative; z-index: 1; }
 .door-inner {
   height: 100%; max-width: 540px; margin: 0 auto;
   /* top-aligned so both titles line up; centred as a block on tall screens */
@@ -843,8 +844,9 @@ details li::before { content: '✓'; position: absolute; left: 0; top: 0; color:
   .door-api { top: 50%; transform: translateY(calc(var(--p) * 101%)); }
   /* stacked on phones: the same blend runs top (frontend) to bottom (backend) */
   .js .doors { --split-grad: linear-gradient(180deg, #eef0f8 0%, #e3dff8 26%, #9d92ea 42%, #5a4fb8 48%, #1f6b55 53%, #0c2a21 63%, #07090d 80%); }
-  .door-ui { background-size: 100% 200%; background-position: 0 0; }
-  .door-api { background-size: 100% 200%; background-position: 0 100%; top: calc(50% - 1px); height: calc(50% + 1px); }
+  .door-ui::before { background-size: 100% 200%; background-position: 0 0; }
+  .door-api::before { background-size: 100% 200%; background-position: 0 100%; }
+  .door-api { top: calc(50% - 1px); height: calc(50% + 1px); }
   .door-inner { padding: calc(var(--nav-h) + 14px) 16px 26px; gap: 10px; justify-content: flex-end; max-width: 520px; }
   .door-api .door-inner { padding: 30px 16px 16px; justify-content: flex-start; }
   .door-title { font-size: 22px; }
