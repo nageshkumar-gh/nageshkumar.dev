@@ -232,9 +232,29 @@
   };
   let doorStarted = false;
 
+  // Countdown on the seam, mapped to how far the doors have parted
+  const countdownEl = $('#countdown');
+  const CD_STEPS = [[0.02, '3…'], [0.09, '2…'], [0.16, '1…'], [0.23, '✓ deploy']];
+  let cdText = '';
+  const updateCountdown = (p) => {
+    if (!countdownEl || reduceMotion) return;
+    let idx = -1;
+    CD_STEPS.forEach(([from], i) => { if (p >= from) idx = i; });
+    if (idx < 0 || p >= 0.5) { countdownEl.style.setProperty('--co', '0'); return; }
+    const [from, text] = CD_STEPS[idx];
+    const to = idx < CD_STEPS.length - 1 ? CD_STEPS[idx + 1][0] : 0.42;
+    const local = clamp((p - from) / (to - from), 0, 1);
+    if (text !== cdText) { cdText = text; countdownEl.textContent = text; }
+    countdownEl.classList.toggle('is-go', idx === CD_STEPS.length - 1);
+    const fade = p > 0.42 ? 1 - (p - 0.42) / 0.08 : 1;
+    countdownEl.style.setProperty('--co', clamp(fade, 0, 1).toFixed(3));
+    countdownEl.style.setProperty('--cs', (1.25 - 0.25 * Math.min(1, local * 3)).toFixed(3));
+  };
+
   const applyDoors = () => {
     progress = doorShown;
     intro.style.setProperty('--p', ease(progress).toFixed(4));
+    updateCountdown(progress);
     const open = progress >= 1;
     doors.classList.toggle('is-open', open);
     intro.classList.toggle('is-landed', open);
@@ -735,6 +755,80 @@
     });
   }
 
+  /* =========================================================
+     Opening-screen extras
+     ========================================================= */
+  // Faint scrolling log behind the backend half (content doubled for a seamless loop)
+  const logCol = $('#logCol');
+  if (logCol) {
+    const LOGS = [
+      'INFO  GET  /health            200  4ms', 'INFO  POST /api/v1/items      201  38ms', 'DEBUG schema check            ok',
+      'INFO  pact verify             12/12', 'INFO  kafka consumer          lag=0', 'WARN  retry 1/3               timeout',
+      'INFO  retry ok                200', 'INFO  db pool                 8/20', 'INFO  GET  /api/v1/items/42   200  11ms',
+      'DEBUG auth token              valid', 'INFO  e2e suite               passed', 'INFO  PUT  /api/v1/items/42   204  19ms',
+      'INFO  contract                verified', 'DEBUG not_null                0 rows', 'INFO  DELETE /api/v1/items/9  204  9ms',
+      'INFO  snowflake sync          done', 'INFO  build #1842             green', 'DEBUG 401 path                handled',
+    ];
+    const t0 = 9 * 3600 + 41 * 60;
+    const lines = [];
+    for (let i = 0; i < 48; i++) {
+      const t = t0 + i * 7;
+      const hh = String(Math.floor(t / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((t % 3600) / 60)).padStart(2, '0');
+      const ss = String(t % 60).padStart(2, '0');
+      lines.push(`${hh}:${mm}:${ss}  ${LOGS[(i * 5) % LOGS.length]}`);
+    }
+    logCol.textContent = `${lines.join('\n')}\n${lines.join('\n')}`;
+  }
+
+  // Demo cursor briefly glances towards the visitor's mouse over the frontend half
+  const doorUi = $('.door-ui');
+  if (doorUi && !reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let glanceTimer = 0;
+    const resetGlance = () => { cursor.style.setProperty('--gx', '0px'); cursor.style.setProperty('--gy', '0px'); };
+    doorUi.addEventListener('pointermove', (e) => {
+      const r = cursor.getBoundingClientRect();
+      const dx = e.clientX - r.left;
+      const dy = e.clientY - r.top;
+      const d = Math.hypot(dx, dy) || 1;
+      const pull = Math.min(34, d * 0.12);
+      cursor.style.setProperty('--gx', `${((dx / d) * pull).toFixed(1)}px`);
+      cursor.style.setProperty('--gy', `${((dy / d) * pull).toFixed(1)}px`);
+      clearTimeout(glanceTimer);
+      glanceTimer = setTimeout(resetGlance, 900);
+    });
+    doorUi.addEventListener('pointerleave', () => { clearTimeout(glanceTimer); resetGlance(); });
+  }
+
+  // Entrance: halves slide in from the edges, then the name pill types itself
+  const pill = $('.name-pill');
+  const typeInto = async (el, text, ms) => {
+    const caret = document.createElement('i');
+    caret.className = 'caret';
+    el.textContent = '';
+    el.append(caret);
+    for (let i = 1; i <= text.length; i++) {
+      el.textContent = text.slice(0, i);
+      el.append(caret);
+      await sleep(ms);
+    }
+    caret.remove();
+  };
+  const runEntrance = async () => {
+    const root = document.documentElement;
+    if (reduceMotion || window.scrollY > introStart + 10) { root.classList.remove('pre-enter'); return; }
+    intro.classList.add('is-entering');
+    root.classList.remove('pre-enter');
+    const parts = pill ? [$('strong', pill), $('span', pill)].filter(Boolean) : [];
+    const texts = parts.map((el) => el.textContent);
+    parts.forEach((el) => { el.textContent = ''; });
+    void intro.offsetWidth; // commit the off-screen start position
+    await sleep(60);
+    intro.classList.remove('is-entering');
+    await sleep(850);
+    for (let i = 0; i < parts.length; i++) await typeInto(parts[i], texts[i], 55);
+  };
+
   /* ---------- Init ---------- */
   if (reduceMotion) {
     finalUI();
@@ -749,6 +843,7 @@
   updateActive();
   updateTimelines();
   landWatch();
+  runEntrance();
   const remeasure = () => { measure(); sizeTrail(); onScroll(); };
   window.addEventListener('load', remeasure);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);

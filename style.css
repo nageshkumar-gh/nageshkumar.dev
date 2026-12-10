@@ -976,3 +976,67 @@ h2.is-typed .h-text { animation: hIn .45s ease both; }
   .js .skill-group .chips li { opacity: 1; transform: none; transition: none; }
   .magnetic { translate: none; }
 }
+
+/* ===== Opening-screen extras ===== */
+/* 1. Entrance: halves slide in from the edges, photo fades in */
+.js .door { transition: translate .95s cubic-bezier(.2, .8, .2, 1); }
+.js .intro.is-entering .door-ui, .pre-enter .door-ui { translate: -102% 0; }
+.js .intro.is-entering .door-api, .pre-enter .door-api { translate: 102% 0; }
+.pre-enter .door { transition: none; }
+.pre-enter .flyer, .pre-enter .countdown { opacity: 0; }
+.js .flyer { transition: opacity .5s ease .35s; }
+.js .intro.is-entering .flyer, .js .intro.is-entering .countdown { opacity: 0; transition: none; }
+.name-pill .caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -0.15em; background: currentColor; animation: blink 1s steps(1) infinite; }
+.name-pill strong:empty, .name-pill span:empty { padding-left: 4px; padding-right: 4px; }
+
+/* 2. Seam pulse: a packet of light travels the seam; the photo ring glows as it passes */
+.seam::after {
+  content: ''; position: absolute; left: 50%; top: 0; width: 6px; height: 46px; margin-left: -3px; border-radius: 3px;
+  background: linear-gradient(180deg, transparent, #fff 50%, transparent);
+  box-shadow: 0 0 14px 3px rgba(125, 211, 252, .7);
+  animation: seamPulse 3s linear infinite alternate;
+}
+@keyframes seamPulse { from { top: 0; } to { top: calc(100% - 46px); } }
+.js .intro:not(.is-landed):not(.is-entering) .flyer { animation: ringGlow 3s ease-in-out infinite; }
+@keyframes ringGlow {
+  0%, 38%, 62%, 100% { filter: drop-shadow(0 0 0 rgba(52, 211, 153, 0)); }
+  50% { filter: drop-shadow(0 0 16px rgba(52, 211, 153, .85)) drop-shadow(0 0 4px rgba(255, 255, 255, .9)); }
+}
+
+/* 3. Demo cursor glances towards the visitor's mouse */
+.cursor { translate: var(--gx, 0px) var(--gy, 0px); transition: transform .7s cubic-bezier(.6, .05, .25, 1), translate .35s ease-out; }
+
+/* 4. Faint scrolling log behind the backend half */
+.door-api .door-inner { position: relative; z-index: 1; }
+.log-ticker {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  opacity: .11; font-family: var(--mono); font-size: 11px; line-height: 1.7; color: var(--door-api-accent);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+}
+.log-col { padding: 0 18px; white-space: pre; text-align: right; animation: logScroll 70s linear infinite; }
+@keyframes logScroll { to { transform: translateY(-50%); } }
+
+/* 5. Countdown on the seam as the doors begin to part */
+.countdown {
+  position: absolute; left: 50%; top: calc(50% - var(--av) / 2 - 50px); z-index: 3;
+  transform: translateX(-50%) scale(var(--cs, 1)); opacity: var(--co, 0);
+  font-family: var(--mono); font-size: 14px; font-weight: 700; white-space: nowrap;
+  padding: 6px 12px; border-radius: 999px; background: #0b0d12; color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, .45); box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .6);
+}
+.countdown.is-go { color: var(--door-api-accent); border-color: rgba(52, 211, 153, .5); }
+
+@media (max-width: 820px) {
+  .js .intro.is-entering .door-ui, .pre-enter .door-ui { translate: 0 -102%; }
+  .js .intro.is-entering .door-api, .pre-enter .door-api { translate: 0 102%; }
+  .seam::after { top: 50%; left: 0; width: 46px; height: 6px; margin: -3px 0 0; background: linear-gradient(90deg, transparent, #fff 50%, transparent); animation-name: seamPulseX; }
+  .log-ticker { font-size: 9.5px; }
+  .countdown { top: calc(50% - var(--av) / 2 - 40px); font-size: 12px; padding: 4px 10px; }
+}
+@keyframes seamPulseX { from { left: 0; } to { left: calc(100% - 46px); } }
+@media (prefers-reduced-motion: reduce) {
+  .seam::after, .log-col, .js .intro:not(.is-landed):not(.is-entering) .flyer { animation: none; }
+  .seam::after { display: none; }
+  .countdown { display: none; }
+}
