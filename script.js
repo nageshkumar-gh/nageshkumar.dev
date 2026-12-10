@@ -89,60 +89,109 @@
     flyer.style.setProperty('--fx', `${x.toFixed(1)}px`);
     flyer.style.setProperty('--fy', `${y.toFixed(1)}px`);
     flyer.style.setProperty('--fk', (size / fly.ew).toFixed(4));
-    updateLocator(x, y, size, t);
+    trackFlyer(x, y, size, t);
   };
 
-  /* ---------- Playwright-style locator highlight that follows the photo ---------- */
-  const locator = $('#locator');
-  const locLabel = $('#locLabel');
-  const locSize = $('#locSize');
-  const navBar = $('#nav');
-  const LOC_PAD = 14;
-  let locPass = null;
-  let locSizeText = '';
-  let labelW = 0;
-  let labelH = 0;
-  let sizeW = 0;
+  /* ---------- Code glyphs trailing the flying photo (canvas) ---------- */
+  const trail = $('#codeTrail');
+  const tCtx = trail.getContext('2d');
+  const GLYPHS = ['✓', '{ }', '=>', '200', 'SELECT', '</>', 'assert', 'PASS', '[ ]', '===', 'GET', '0 diff', 'expect()', '&&'];
+  const GLYPH_COLS = ['#8b7bff', '#34d399', '#7dd3fc', '#b3a8ff', '#e6edf3'];
+  const MAX_GLYPHS = 90;
+  const fl = { cx: 0, cy: 0, r: 50, t: 0, px: null, py: null }; // live photo geometry
+  let glyphs = [];
+  let tW = 0;
+  let tH = 0;
+  let tRunning = false;
+  let tLast = 0;
+  let spawnAcc = 0;
 
-  const locateText = () => (window.innerWidth < 600
-    ? "getByRole('img', { name: 'Nagesh' })"
-    : "getByRole('img', { name: 'Nagesh Kumar' })");
-  const measureLabels = () => {
-    labelW = locLabel.offsetWidth;
-    labelH = locLabel.offsetHeight;
-    sizeW = locSize.offsetWidth;
-  };
+  function sizeTrail() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    tW = trail.clientWidth;
+    tH = trail.clientHeight;
+    trail.width = Math.round(tW * dpr);
+    trail.height = Math.round(tH * dpr);
+    tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    tCtx.textAlign = 'center';
+    tCtx.textBaseline = 'middle';
+  }
 
-  function updateLocator(x, y, size, t) {
-    const pass = t >= 0.97;
-    if (pass !== locPass) {
-      locPass = pass;
-      locator.classList.toggle('is-pass', pass);
-      locLabel.textContent = pass ? '✓ toBeVisible()' : locateText();
-      measureLabels();
+  function trackFlyer(x, y, size, t) {
+    fl.cx = x + size / 2;
+    fl.cy = y + size / 2;
+    fl.r = size / 2;
+    fl.t = t;
+  }
+
+  function spawnGlyph(dx, dy, moving) {
+    // emerge from the back edge of the photo when moving, anywhere around it at rest
+    const back = Math.atan2(-dy, -dx);
+    const ang = moving ? back + (Math.random() - 0.5) * 1.8 : Math.random() * Math.PI * 2;
+    const rad = fl.r + 4 + Math.random() * 10;
+    const speed = moving ? 18 + Math.random() * 30 : 8 + Math.random() * 12;
+    const small = window.innerWidth < 821;
+    glyphs.push({
+      x: fl.cx + Math.cos(ang) * rad,
+      y: fl.cy + Math.sin(ang) * rad,
+      vx: Math.cos(ang) * speed,
+      vy: Math.sin(ang) * speed - 10,
+      life: moving ? 0.9 + Math.random() * 0.6 : 1.4 + Math.random() * 0.8,
+      age: 0,
+      size: (small ? 9 : 11) + Math.random() * (small ? 3 : 5),
+      text: GLYPHS[(Math.random() * GLYPHS.length) | 0],
+      col: GLYPH_COLS[(Math.random() * GLYPH_COLS.length) | 0],
+    });
+    if (glyphs.length > MAX_GLYPHS) glyphs.shift();
+  }
+
+  function trailFrame(now) {
+    if (!tRunning) return;
+    const dt = Math.min(0.05, (now - (tLast || now)) / 1000);
+    tLast = now;
+    const dx = fl.px === null ? 0 : fl.cx - fl.px;
+    const dy = fl.py === null ? 0 : fl.cy - fl.py;
+    fl.px = fl.cx;
+    fl.py = fl.cy;
+    const moved = Math.hypot(dx, dy);
+    const landing = fl.t >= 0.97;
+
+    if (!landing) {
+      // a gentle trickle at rest, a stream proportional to how far the photo moved
+      spawnAcc += dt * 2.5 + Math.min(moved, 60) * 0.18;
+      while (spawnAcc >= 1) { spawnAcc -= 1; spawnGlyph(dx, dy, moved > 0.5); }
+    } else {
+      spawnAcc = 0;
     }
-    const s = Math.round(size);
-    const txt = `${s} × ${s}`;
-    if (txt !== locSizeText) { locSizeText = txt; locSize.textContent = txt; sizeW = locSize.offsetWidth; }
 
-    const bx = x - LOC_PAD;
-    const by = y - LOC_PAD;
-    const bw = size + LOC_PAD * 2;
-    locator.style.setProperty('--lx', `${bx.toFixed(1)}px`);
-    locator.style.setProperty('--ly', `${by.toFixed(1)}px`);
-    locator.style.setProperty('--lw', `${bw.toFixed(1)}px`);
+    tCtx.clearRect(0, 0, tW, tH);
+    glyphs = glyphs.filter((g) => (g.age += dt) < g.life);
+    for (const g of glyphs) {
+      g.x += g.vx * dt;
+      g.y += g.vy * dt;
+      g.vx *= 0.985;
+      g.vy *= 0.985;
+      const k = g.age / g.life;
+      tCtx.globalAlpha = Math.min(1, g.age / 0.12) * (1 - k) * 0.9;
+      tCtx.fillStyle = g.col;
+      tCtx.font = `600 ${g.size.toFixed(1)}px "JetBrains Mono", ui-monospace, monospace`;
+      tCtx.fillText(g.text, g.x, g.y);
+    }
+    tCtx.globalAlpha = 1;
+    requestAnimationFrame(trailFrame);
+  }
 
-    // size tag under the bottom-right corner
-    locator.style.setProperty('--sx', `${(bx + bw - sizeW).toFixed(1)}px`);
-    locator.style.setProperty('--sy', `${(by + bw + 6).toFixed(1)}px`);
-
-    // label centred above the box, kept on screen; drops below if it would hit the nav
-    const stageW = stage.clientWidth;
-    const tx = clamp(bx + bw / 2 - labelW / 2, 8, Math.max(8, stageW - labelW - 8));
-    let ty = by - labelH - 10;
-    if (ty < (navBar ? navBar.offsetHeight : 60) + 6) ty = by + bw + 28;
-    locator.style.setProperty('--tx', `${tx.toFixed(1)}px`);
-    locator.style.setProperty('--ty', `${ty.toFixed(1)}px`);
+  function setTrail(on) {
+    if (reduceMotion || on === tRunning) return;
+    tRunning = on;
+    if (on) {
+      tLast = 0;
+      fl.px = null;
+      requestAnimationFrame(trailFrame);
+    } else {
+      glyphs = [];
+      tCtx.clearRect(0, 0, tW, tH);
+    }
   }
 
   const updateDoors = () => {
@@ -200,7 +249,7 @@
   let resizeTimer = 0;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { locPass = null; measure(); onScroll(); }, 120);
+    resizeTimer = setTimeout(() => { measure(); sizeTrail(); onScroll(); }, 120);
   });
   document.addEventListener('visibilitychange', () => updateDoors());
 
@@ -463,6 +512,7 @@
 
   /* ---------- Start / stop all intro animations ---------- */
   function setDemoRunning(on) {
+    setTrail(on);
     if (reduceMotion || on === running) return;
     running = on;
     runId += 1;
@@ -499,10 +549,11 @@
     finalCi();
     cursor.style.display = 'none';
   }
+  sizeTrail();
   measure();
   updateDoors();
   updateActive();
-  const remeasure = () => { locPass = null; measure(); onScroll(); };
+  const remeasure = () => { measure(); sizeTrail(); onScroll(); };
   window.addEventListener('load', remeasure);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
 })();

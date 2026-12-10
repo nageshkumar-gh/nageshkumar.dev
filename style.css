@@ -221,7 +221,7 @@ code, .mono { font-family: var(--mono); }
 /* until the photo lands, the About slot is empty and the flyer stands in for it */
 .js .intro:not(.is-landed) .portrait-circle { visibility: hidden; }
 
-.flyer, .locator { display: none; }
+.flyer, .code-trail { display: none; }
 .js .flyer {
   display: block; position: absolute; left: 0; top: 0; z-index: 7; pointer-events: none;
   width: var(--fs, 280px); height: var(--fs, 280px);
@@ -231,53 +231,12 @@ code, .mono { font-family: var(--mono); }
 }
 .js .intro.is-landed .flyer { visibility: hidden; }
 
-/* Playwright-inspector style highlight that follows the photo */
-.js .locator {
-  --hl: #38bdf8;
-  display: block; position: absolute; left: 0; top: 0; z-index: 8; pointer-events: none;
-  width: 100%; height: 100%;
-  transition: opacity .35s, visibility 0s linear 0s;
+/* Code glyphs trailing the flying photo (drawn by script.js) */
+.js .code-trail {
+  display: block; position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none;
+  width: 100%; height: 100vh; height: 100svh;
 }
-.js .intro.is-landed .locator { opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s linear .35s; }
-.locator.is-pass { --hl: #34d399; }
-.loc-box {
-  position: absolute; left: 0; top: 0;
-  width: var(--lw, 100px); height: var(--lw, 100px);
-  transform: translate(var(--lx, 0px), var(--ly, 0px));
-  border-radius: 4px;
-  background:
-    linear-gradient(90deg, var(--hl) 50%, transparent 0) repeat-x,
-    linear-gradient(90deg, var(--hl) 50%, transparent 0) repeat-x,
-    linear-gradient(0deg, var(--hl) 50%, transparent 0) repeat-y,
-    linear-gradient(0deg, var(--hl) 50%, transparent 0) repeat-y;
-  background-size: 10px 1.5px, 10px 1.5px, 1.5px 10px, 1.5px 10px;
-  background-position: 0 0, 0 100%, 0 0, 100% 0;
-  background-color: color-mix(in srgb, var(--hl) 9%, transparent);
-  animation: ants .7s linear infinite;
-  transition: background-color .25s;
-}
-@keyframes ants { to { background-position: 10px 0, -10px 100%, 0 -10px, 100% 10px; } }
-.loc-box i { position: absolute; width: 14px; height: 14px; border: 0 solid var(--hl); transition: border-color .25s; }
-.loc-box .tl { left: -3px; top: -3px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 4px; }
-.loc-box .tr { right: -3px; top: -3px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 4px; }
-.loc-box .bl { left: -3px; bottom: -3px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 4px; }
-.loc-box .br { right: -3px; bottom: -3px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 4px; }
-.loc-label, .loc-size {
-  position: absolute; left: 0; top: 0; white-space: nowrap;
-  font-family: var(--mono); border-radius: 6px;
-  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .5);
-  transition: background-color .25s, color .25s;
-}
-.loc-label {
-  transform: translate(var(--tx, 0px), var(--ty, 0px));
-  padding: 5px 9px; font-size: 11.5px; font-weight: 500;
-  background: #0f172a; color: #7dd3fc; border: 1px solid rgba(125, 211, 252, .35);
-}
-.locator.is-pass .loc-label { background: #052e1b; color: #34d399; border-color: rgba(52, 211, 153, .45); }
-.loc-size {
-  transform: translate(var(--sx, 0px), var(--sy, 0px));
-  padding: 2px 6px; font-size: 10px; background: var(--hl); color: #0b0d12; font-weight: 600;
-}
+.js .intro.is-landed .code-trail { visibility: hidden; }
 .portrait-tags {
   position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%);
   display: flex; border-radius: 999px; overflow: hidden; box-shadow: var(--shadow);
@@ -908,7 +867,7 @@ details li::before { content: '✓'; position: absolute; left: 0; top: 0; color:
   .door-api .door-inner { gap: 8px; }
   .name-pill {
     top: 50%; bottom: auto; transform: translate(-50%, -50%);
-    width: calc(100% - 20px); display: grid; grid-template-columns: 1fr calc(var(--av) + 44px) 1fr; align-items: center;
+    width: calc(100% - 20px); display: grid; grid-template-columns: 1fr calc(var(--av) + 24px) 1fr; align-items: center;
     background: none; box-shadow: none; overflow: visible; border-radius: 0; font-size: 11px;
   }
   .name-pill strong, .name-pill span { padding: 5px 10px; border-radius: 999px; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .4); }
