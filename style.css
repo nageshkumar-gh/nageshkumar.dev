@@ -315,6 +315,15 @@ code, .mono { font-family: var(--mono); }
 .door-ui::before { background-position: 0 0; }
 .door-api::before { background-position: 100% 0; }
 .door-inner { position: relative; z-index: 1; }
+/* as the halves open, their inner (leading) edges feather away first */
+.door-ui {
+  -webkit-mask-image: linear-gradient(to left, transparent calc(var(--p) * 28%), #000 calc(var(--p) * 85% + 1px));
+  mask-image: linear-gradient(to left, transparent calc(var(--p) * 28%), #000 calc(var(--p) * 85% + 1px));
+}
+.door-api {
+  -webkit-mask-image: linear-gradient(to right, transparent calc(var(--p) * 28%), #000 calc(var(--p) * 85% + 1px));
+  mask-image: linear-gradient(to right, transparent calc(var(--p) * 28%), #000 calc(var(--p) * 85% + 1px));
+}
 .door-inner {
   height: 100%; max-width: 540px; margin: 0 auto;
   /* top-aligned so both titles line up; centred as a block on tall screens */
@@ -847,6 +856,14 @@ details li::before { content: '✓'; position: absolute; left: 0; top: 0; color:
   .door-ui::before { background-size: 100% 200%; background-position: 0 0; }
   .door-api::before { background-size: 100% 200%; background-position: 0 100%; }
   .door-api { top: calc(50% - 1px); height: calc(50% + 1px); }
+  .door-ui {
+    -webkit-mask-image: linear-gradient(to top, transparent calc(var(--p) * 28%), #000 calc(var(--p) * 85% + 1px));
+    mask-image: linear-gradient(to top, transparent calc(var(--p) * 28%), #000 calc(var(--p) * 85% + 1px));
+  }
+  .door-api {
+    -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--p) * 28%), #000 calc(var(--p) * 85% + 1px));
+    mask-image: linear-gradient(to bottom, transparent calc(var(--p) * 28%), #000 calc(var(--p) * 85% + 1px));
+  }
   .door-inner { padding: calc(var(--nav-h) + 14px) 16px 26px; gap: 10px; justify-content: flex-end; max-width: 520px; }
   .door-api .door-inner { padding: 30px 16px 16px; justify-content: flex-start; }
   .door-title { font-size: 22px; }
