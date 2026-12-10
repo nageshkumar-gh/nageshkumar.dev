@@ -770,20 +770,6 @@
   const landWatch = () => { if (introEl && introEl.classList.contains('is-landed')) runStats(); };
   if (reduceMotion) runStats();
 
-  // 5. Footer: type the test summary
-  const summary = $('#testSummary');
-  if (summary) {
-    const full = summary.textContent.replace('✓', '').trim();
-    whenSeen([summary], async (el, instant) => {
-      if (instant) return;
-      el.innerHTML = '<span></span><i class="caret"></i>';
-      const out = el.firstChild;
-      for (let i = 1; i <= full.length; i++) { out.textContent = full.slice(0, i); await sleep(28); }
-      await sleep(250);
-      el.innerHTML = `${full} <span class="ok">✓</span>`;
-    }, { threshold: 1 });
-  }
-
   // 6. Magnetic buttons on mouse/trackpad devices
   if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     $$('.btn, .contact-link').forEach((el) => {
