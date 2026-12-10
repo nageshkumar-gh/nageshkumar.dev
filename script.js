@@ -1,375 +1,289 @@
-// =====================
-// PROJECT DATA
-// =====================
-const projects = {
-  'llm-eval': {
-    badge: 'AI / LLM Testing',
-    badgeClass: 'badge-purple',
-    title: 'llm-qa-eval-framework',
-    desc: 'A purpose-built framework for evaluating LLM outputs at scale and monitoring model quality over time.',
-    focus: [
-      'Prompt accuracy validation across curated test sets',
-      'Hallucination detection and response-risk scoring',
-      'Regression checks across model and prompt versions',
-      'Automated evaluations in CI pipelines'
-    ],
-    stack: ['TypeScript', 'GitHub Actions', 'Claude API'],
-    github: 'https://github.com/nageshkumar-gh'
-  },
-  'playwright-suite': {
-    badge: 'UI Testing',
-    badgeClass: 'badge-blue',
-    title: 'playwright-framework',
-    desc: 'UI test automation platform built with Playwright & TypeScript, targeting OrangeHRM, a real-world HR management application. Tests run locally, in Docker, and inside a Kubernetes cluster via GitHub Actions CI/CD',
-    focus: [
-      'Scalable Playwright architecture using TypeScript',
-      'Reusable fixtures and test utilities for faster authoring',
-      'Cross-environment execution: local, Docker, and Kubernetes',
-      'GitHub Actions CI/CD integration for automated test runs'
-    ],
-    stack: ['Playwright', 'TypeScript', 'UI Automation', 'Docker', 'Kubernetes', 'CI/CD'],
-    github: 'https://github.com/nageshkumar-gh/playwright-framework'
-  },
-  'api-platform': {
-    badge: 'API Testing',
-    badgeClass: 'badge-blue',
-    title: 'restassured-api-testing-platform',
-    desc: 'An API testing platform focused on scalable RestAssured suites, reusable request patterns, and contract validation.',
-    focus: [
-      'Endpoint validation for positive and negative scenarios',
-      'Schema and payload integrity checks',
-      'Environment-specific base configuration support',
-      'Actionable test reports for API quality gates'
-    ],
-    stack: ['RestAssured', 'Java', 'API Automation'],
-    github: 'https://github.com/nageshkumar-gh'
-  },
-  'bdd-framework': {
-    badge: 'BDD',
-    badgeClass: 'badge-purple',
-    title: 'bdd-cucumber-framework',
-    desc: 'A behavior-driven testing framework that maps business requirements directly into executable scenarios.',
-    focus: [
-      'Readable Gherkin scenarios for business and QA alignment',
-      'Step-definition reuse across features',
-      'BDD workflow integration with automated test runs',
-      'Improved requirement traceability'
-    ],
-    stack: ['Cucumber', 'BDD', 'Gherkin'],
-    github: 'https://github.com/nageshkumar-gh'
-  },
-  // 'qa-strategy': {
-  //   badge: 'QA Leadership',
-  //   badgeClass: 'badge-amber',
-  //   title: 'qa-strategy-and-metrics-toolkit',
-  //   desc: 'A toolkit for quality strategy planning, test health monitoring, and KPI-driven QA leadership decisions.',
-  //   focus: [
-  //     'Test strategy templates for multiple delivery models',
-  //     'Quality metric definitions and tracking views',
-  //     'Release readiness indicators and risk signals',
-  //     'Leadership-level reporting support'
-  //   ],
-  //   stack: ['Quality Metrics', 'QA Strategy', 'Leadership'],
-  //   github: 'https://github.com/nageshkumar-gh'
-  // },
-  // 'cicd-testing': {
-  //   badge: 'CI/CD Ownership',
-  //   badgeClass: 'badge-blue',
-  //   title: 'ci-cd-testing-pipelines',
-  //   desc: 'CI/CD-oriented testing pipelines that enforce quality gates and speed up release confidence.',
-  //   focus: [
-  //     'Automated test stages wired into deployment flow',
-  //     'Pipeline quality gates for build promotion',
-  //     'Parallel test orchestration for faster feedback',
-  //     'Failure diagnostics for rapid triage'
-  //   ],
-  //   stack: ['GitHub Actions', 'CI/CD', 'Quality Gates'],
-  //   github: 'https://github.com/nageshkumar-gh'
-  // }
-};
+(() => {
+  'use strict';
 
-const experiences = {
-  'programware-lead': {
-    badge: 'Leadership',
-    badgeClass: 'badge-blue',
-    title: 'Lead QA Automation Engineer - Programware',
-    desc: 'Leading QA automation strategy for microservice changes, championing shift-left testing and CI-driven quality gates.',
-    focus: [
-      'Championed Shift-Left testing by using API mocking (WireMock, Postman) to build and execute automated tests in parallel with active development',
-      'Automated front-end and back-end flows using Playwright and Unix scripting, achieving 80% regression and 50% progression test coverage',
-      'Triaged and escalated critical defects, running cross-functional sessions with developers, designers, and domain experts to drive fixes to closure',
-      'Analysed user story requirements to identify test scenarios and coverage during capacity planning and test prep'
-    ],
-    stack: ['Playwright', 'WireMock', 'Postman', 'Unix Scripting', 'Shift-Left']
-  },
-  'lead-test-engineer': {
-    badge: 'Leadership',
-    badgeClass: 'badge-purple',
-    title: 'Lead Test Engineer - Accenture (Client: Vodafone UK)',
-    desc: 'Owned end-to-end test strategy, planning, execution, automation, and go-live support across standalone projects for Vodafone UK.',
-    focus: [
-      'Prevented revenue leakage by identifying a defect allowing 100% discounted usage during active credit breaches, raising a strategic CR',
-      'Prevented billing defects from reaching production across 4 consecutive releases with zero rollback-related incidents',
-      'Produced Early Live Support test plans for 8+ urgent post-release hotfixes and rollbacks per release, ensuring zero P1 defects after go-live',
-      'Led small teams of 2-3 across 5 standalone projects: application upgrade, cloud infrastructure change, data migration, GDPR data purging, and commercial launch'
-    ],
-    stack: ['Test Strategy', 'Billing Systems', 'Release Risk Assessment', 'Team Lead']
-  },
-  'senior-qa-engineer': {
-    badge: 'Senior Role',
-    badgeClass: 'badge-amber',
-    title: 'Senior QA Engineer - Accenture (Client: NLT Singapore)',
-    desc: 'Built BDD automation frameworks and backend validation scripts, integrating them into CI workflows.',
-    focus: [
-      'Built BDD automation frameworks using Cucumber, TestNG, Selenium, and Serenity, integrated with CI for sanity and regression testing',
-      'Developed Unix shell scripts to automate backend batch job execution and DB output validation, cutting a 3-day ETL cycle down to 1 day',
-      'Identified an Oracle product limitation affecting tax adjustments and validated a workaround that enabled a smooth go-live',
-      'Maintained execution dashboards in HPQC and Azure DevOps, providing real-time visibility to stakeholders'
-    ],
-    stack: ['Cucumber / BDD', 'Selenium / Serenity', 'Unix Shell Scripting', 'Azure DevOps']
-  },
-  'qa-engineer': {
-    badge: 'Core QA',
-    badgeClass: 'badge-blue',
-    title: 'QA Engineer - Accenture',
-    desc: 'Delivered functional, regression, and integration testing across Siebel CRM and billing platforms.',
-    focus: [
-      'Validated backend batch resilience through failover testing, missing upstream file scenarios, and retry logic validation',
-      'Delivered functional, regression, and integration testing across Siebel CRM and billing platforms, building strong domain expertise',
-      'Performed impact analysis to optimise regression scope based on change requests and production incidents'
-    ],
-    stack: ['Failover Testing', 'Siebel CRM', 'Regression Testing', 'Impact Analysis']
-  },
-  'qa-associate': {
-    badge: 'Early Career',
-    badgeClass: 'badge-purple',
-    title: 'QA Associate - Accenture',
-    desc: 'Supported the QA lifecycle through thorough test execution and disciplined defect reporting.',
-    focus: [
-      'Executed manual and automated testing for CRM workflows, order journeys, and billing systems across Siebel and Unix interfaces',
-      'Logged, tracked, and triaged defects in Jira, ensuring SLA compliance and timely developer resolution'
-    ],
-    stack: ['Manual Testing', 'CRM Workflows', 'Jira', 'QA Fundamentals']
-  }
-};
+  const root = document.documentElement;
+  const $ = (sel, ctx = document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-const badgeStyles = {
-  'badge-purple': 'background:#f3f0ff;color:#5b21b6;',
-  'badge-blue':   'background:#eff6ff;color:#1d4ed8;',
-  'badge-amber':  'background:#fffbeb;color:#92400e;'
-};
+  /* ---------- Footer year ---------- */
+  const year = $('#year');
+  if (year) year.textContent = String(new Date().getFullYear());
 
-// =====================
-// MODAL
-// =====================
-const overlay = document.getElementById('projectModal');
-const modalContent = document.getElementById('modalContent');
-const modalClose = document.getElementById('modalClose');
-
-function openModal(key) {
-  const p = projects[key];
-  if (!p) return;
-  const badgeStyle = badgeStyles[p.badgeClass] || '';
-  const featureItems = p.focus.map(f => '<li>' + f + '</li>').join('');
-  const stackItems = p.stack.map(s => '<span>' + s + '</span>').join('');
-  modalContent.innerHTML =
-    '<span class="modal-badge" style="' + badgeStyle + '">' + p.badge + '</span>' +
-    '<h2>' + p.title + '</h2>' +
-    '<p class="modal-desc">' + p.desc + '</p>' +
-    '<div class="modal-section-title">What this project focuses on</div>' +
-    '<ul class="modal-features">' + featureItems + '</ul>' +
-    '<div class="modal-section-title">Tech stack</div>' +
-    '<div class="modal-stack">' + stackItems + '</div>' +
-    '<div class="modal-actions">' +
-    '<a href="' + p.github + '" target="_blank" class="btn btn-primary">View on GitHub &rarr;</a>' +
-    '<button class="btn btn-outline" onclick="closeModal()">Close</button>' +
-    '</div>';
-  overlay.classList.add('open');
-  document.body.style.overflow = 'hidden';
-}
-
-function openExperienceModal(key) {
-  const e = experiences[key];
-  if (!e) return;
-  const badgeStyle = badgeStyles[e.badgeClass] || '';
-  const featureItems = e.focus.map(f => '<li>' + f + '</li>').join('');
-  const stackItems = e.stack.map(s => '<span>' + s + '</span>').join('');
-  modalContent.innerHTML =
-    '<span class="modal-badge" style="' + badgeStyle + '">' + e.badge + '</span>' +
-    '<h2>' + e.title + '</h2>' +
-    '<p class="modal-desc">' + e.desc + '</p>' +
-    '<div class="modal-section-title">Key responsibilities</div>' +
-    '<ul class="modal-features">' + featureItems + '</ul>' +
-    '<div class="modal-section-title">Skills used</div>' +
-    '<div class="modal-stack">' + stackItems + '</div>' +
-    '<div class="modal-actions">' +
-    '<button class="btn btn-outline" onclick="closeModal()">Close</button>' +
-    '</div>';
-  overlay.classList.add('open');
-  document.body.style.overflow = 'hidden';
-}
-
-function closeModal() {
-  overlay.classList.remove('open');
-  document.body.style.overflow = '';
-}
-
-document.querySelectorAll('.project-card[data-project]').forEach(card => {
-  card.addEventListener('click', () => openModal(card.dataset.project));
-});
-
-document.querySelectorAll('.exp-card[data-exp]').forEach(card => {
-  card.addEventListener('click', () => openExperienceModal(card.dataset.exp));
-});
-
-document.querySelectorAll('.project-card .github-icon').forEach(link => {
-  link.addEventListener('click', (e) => e.stopPropagation());
-});
-
-modalClose.addEventListener('click', closeModal);
-
-overlay.addEventListener('click', (e) => {
-  if (e.target === overlay) closeModal();
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeModal();
-});
-
-// =====================
-// MOBILE NAV
-// =====================
-const toggle = document.getElementById('navToggle');
-const navLinks = document.getElementById('navLinks');
-
-if (toggle && navLinks) {
-  toggle.addEventListener('click', () => navLinks.classList.toggle('open'));
-  navLinks.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => navLinks.classList.remove('open'));
+  /* ---------- Theme ---------- */
+  const themeBtn = $('#themeToggle');
+  const metaTheme = $('meta[name="theme-color"]');
+  const currentTheme = () =>
+    root.getAttribute('data-theme') ||
+    (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  const syncMeta = () => {
+    if (metaTheme) metaTheme.setAttribute('content', currentTheme() === 'light' ? '#f6f7fa' : '#0b0d12');
+  };
+  syncMeta();
+  themeBtn?.addEventListener('click', () => {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('nk-theme', next); } catch (e) { /* storage unavailable */ }
+    syncMeta();
   });
-}
 
-// =====================
-// ACTIVE NAV ON SCROLL
-// =====================
-const links = document.querySelectorAll('.nav-links a');
+  /* ---------- Mobile nav ---------- */
+  const navToggle = $('#navToggle');
+  const navLinks = $('#navLinks');
+  const closeMenu = () => {
+    navLinks?.classList.remove('open');
+    navToggle?.setAttribute('aria-expanded', 'false');
+    navToggle?.setAttribute('aria-label', 'Open menu');
+  };
+  navToggle?.addEventListener('click', () => {
+    const open = !navLinks.classList.contains('open');
+    navLinks.classList.toggle('open', open);
+    navToggle.setAttribute('aria-expanded', String(open));
+    navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
 
-const anchors = Array.from(links)
-  .map(l => ({ link: l, id: l.getAttribute('href').replace('#', ''), el: document.getElementById(l.getAttribute('href').replace('#', '')) }))
-  .filter(a => a.el)
-  .sort((a, b) => a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  /* ---------- Intro doors (scroll-linked) ---------- */
+  const intro = $('#top');
+  const spacer = $('#introSpacer');
+  const doors = $('#doors');
+  const about = $('#about');
+  let introStart = 0;
+  let introDist = 1;
+  let progress = 0;
 
-function updateActiveNav() {
-  const navHeight = document.querySelector('nav')?.offsetHeight || 52;
-  const scrollY = window.scrollY;
-  const atBottom = scrollY + window.innerHeight >= document.body.scrollHeight - 10;
-  let activeId = atBottom ? anchors[anchors.length - 1].id : null;
-  if (!atBottom) {
-    const threshold = navHeight + Math.round(window.innerHeight * 0.25);
-    anchors.forEach(({ id, el }) => {
-      if (el.getBoundingClientRect().top <= threshold) activeId = id;
+  const measure = () => {
+    introStart = intro.offsetTop;
+    introDist = Math.max(1, spacer.offsetHeight * 0.85);
+  };
+  const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+  const updateDoors = () => {
+    progress = clamp((window.scrollY - introStart) / introDist, 0, 1);
+    intro.style.setProperty('--p', ease(progress).toFixed(4));
+    const open = progress >= 1;
+    doors.classList.toggle('is-open', open);
+    setDemoRunning(!open && !document.hidden);
+  };
+
+  // "About" links scroll to the point where the doors are fully open
+  $$('a[href="#about"]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      closeMenu();
+      window.scrollTo({ top: introStart + introDist + 4, behavior: reduceMotion ? 'auto' : 'smooth' });
+      about.setAttribute('tabindex', '-1');
+      about.focus({ preventScroll: true });
     });
-  }
-  links.forEach(link => {
-    link.classList.toggle('active', link.getAttribute('href') === '#' + activeId);
   });
-}
+  $$('.nav-links a').forEach((a) => a.addEventListener('click', closeMenu));
 
-window.addEventListener('scroll', updateActiveNav, { passive: true });
-updateActiveNav();
+  /* ---------- Active nav link ---------- */
+  const navItems = $$('.nav-links a').map((a) => {
+    const id = a.getAttribute('href').slice(1);
+    return { a, el: id === 'about' ? intro : document.getElementById(id) };
+  }).filter((x) => x.el);
 
-const style = document.createElement('style');
-style.textContent = '.nav-links a.active { color: var(--accent); }';
-document.head.appendChild(style);
+  const updateActive = () => {
+    const line = window.innerHeight * 0.35;
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    let active = null;
+    navItems.forEach((item) => {
+      if (item.el.getBoundingClientRect().top <= line) active = item;
+    });
+    if (atBottom) active = navItems[navItems.length - 1];
+    if (active && active.el === intro && progress < 0.6) active = null;
+    navItems.forEach((item) => item.a.classList.toggle('active', item === active));
+  };
 
-// =====================
-// THEME TOGGLE
-// =====================
-const themeToggle = document.getElementById('themeToggle');
-const THEME_KEY = 'preferred-theme';
+  /* ---------- Scroll loop ---------- */
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      updateDoors();
+      updateActive();
+      ticking = false;
+    });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', () => { measure(); onScroll(); });
+  document.addEventListener('visibilitychange', () => updateDoors());
 
-const moonIcon = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
-const sunIcon  = `<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>`;
+  /* ---------- Frontend demo: Playwright-style UI test ---------- */
+  const browser = $('#browser');
+  const body = $('#browserBody');
+  const cursor = $('#cursor');
+  const inUser = $('#inUser');
+  const inPass = $('#inPass');
+  const btn = $('#btnSignIn');
+  const toast = $('#toast');
+  const url = $('#browserUrl');
+  const steps = $$('#steps li');
 
-function setTheme(mode) {
-  document.body.classList.toggle('dark-mode', mode === 'dark');
-  const icon = document.getElementById('themeIcon');
-  if (themeToggle && icon) {
-    icon.innerHTML = mode === 'dark' ? moonIcon : sunIcon;
-    themeToggle.setAttribute('aria-label', mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-  }
-}
+  /* ---------- Backend demo: terminal + pipeline ---------- */
+  const termLines = $$('#term p');
+  const typed = $('#term .typed');
+  const stages = $$('#pipeline li');
 
-const savedTheme = localStorage.getItem(THEME_KEY);
-if (savedTheme === 'dark' || savedTheme === 'light') {
-  setTheme(savedTheme);
-} else {
-  setTheme('dark');
-}
+  let running = false;
+  let runId = 0;
 
-if (themeToggle) {
-  themeToggle.addEventListener('click', () => {
-    const nextTheme = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
-    setTheme(nextTheme);
-    localStorage.setItem(THEME_KEY, nextTheme);
-  });
-}
+  const moveTo = (el) => {
+    const b = body.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    cursor.style.setProperty('--cx', `${Math.round(r.left - b.left + r.width * 0.62)}px`);
+    cursor.style.setProperty('--cy', `${Math.round(r.top - b.top + r.height * 0.5)}px`);
+  };
+  const click = () => {
+    cursor.classList.remove('is-click');
+    void cursor.offsetWidth;
+    cursor.classList.add('is-click');
+  };
 
-// =====================
-// NAV PROGRESS BAR
-// =====================
-const navProgress = document.getElementById('navProgress');
-function runNavProgress() {
-  if (!navProgress) return;
-  navProgress.classList.remove('running');
-  void navProgress.offsetWidth; // force reflow to restart animation
-  navProgress.classList.add('running');
-}
-document.querySelectorAll('.nav-links a, .logo').forEach(link => {
-  link.addEventListener('click', runNavProgress);
-});
+  const resetUI = () => {
+    browser.classList.remove('is-dash');
+    [inUser, inPass].forEach((i) => { i.classList.remove('is-focus'); $('b', i).textContent = ''; });
+    btn.textContent = 'Sign in';
+    toast.classList.remove('is-show');
+    url.textContent = 'app.shop.test/login';
+    steps.forEach((s) => s.classList.remove('is-done'));
+  };
+  const finalUI = () => {
+    $('b', inUser).textContent = 'qa_lead';
+    $('b', inPass).textContent = '••••••••';
+    browser.classList.add('is-dash');
+    url.textContent = 'app.shop.test/dashboard';
+    toast.classList.add('is-show');
+    steps.forEach((s) => s.classList.add('is-done'));
+  };
 
-// =====================
-// PROJECTS NAV LINK — custom scroll offset
-// =====================
-document.querySelector('a[href="#projects"]')?.addEventListener('click', (e) => {
-  e.preventDefault();
-  const target = document.getElementById('projects');
-  if (!target) return;
-  const navHeight = document.querySelector('nav')?.offsetHeight || 52;
-  const top = target.getBoundingClientRect().top + window.scrollY - navHeight - 12;
-  window.scrollTo({ top, behavior: 'smooth' });
-});
-
-// =====================
-// BACK TO TOP
-// =====================
-const backToTop = document.getElementById('backToTop');
-window.addEventListener('scroll', () => {
-  backToTop.classList.toggle('visible', window.scrollY > 300);
-});
-backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-
-// =====================
-// SCROLL FADE IN (staggered)
-// =====================
-const fadeObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('card-visible');
-      fadeObserver.unobserve(entry.target);
+  async function typeInto(el, text, alive) {
+    const out = $('b', el);
+    for (const ch of text) {
+      if (!alive()) return;
+      out.textContent += ch;
+      await sleep(65 + Math.random() * 60);
     }
-  });
-}, { threshold: 0.08 });
+  }
 
-document.querySelectorAll('.project-card').forEach((card, i) => {
-  card.style.transitionDelay = (i * 80) + 'ms';
-  card.classList.add('card-hidden');
-  fadeObserver.observe(card);
-});
+  async function uiLoop(id) {
+    const alive = () => running && id === runId;
+    while (alive()) {
+      resetUI();
+      cursor.style.setProperty('--cx', `${Math.round(body.clientWidth * 0.8)}px`);
+      cursor.style.setProperty('--cy', `${Math.round(body.clientHeight * 0.8)}px`);
+      await sleep(600); if (!alive()) return;
+      steps[0].classList.add('is-done');
 
-document.querySelectorAll('.exp-card').forEach((card, i) => {
-  card.style.transitionDelay = (i * 80) + 'ms';
-  card.classList.add('card-hidden');
-  fadeObserver.observe(card);
-});
+      moveTo(inUser); await sleep(800); if (!alive()) return;
+      click(); inUser.classList.add('is-focus');
+      await typeInto(inUser, 'qa_lead', alive); if (!alive()) return;
+      inUser.classList.remove('is-focus'); steps[1].classList.add('is-done');
+
+      moveTo(inPass); await sleep(750); if (!alive()) return;
+      click(); inPass.classList.add('is-focus');
+      await typeInto(inPass, '••••••••', alive); if (!alive()) return;
+      inPass.classList.remove('is-focus'); steps[2].classList.add('is-done');
+
+      moveTo(btn); await sleep(800); if (!alive()) return;
+      click(); btn.classList.add('is-press');
+      await sleep(160); btn.classList.remove('is-press'); btn.textContent = 'Signing in…';
+      await sleep(650); if (!alive()) return;
+      url.textContent = 'app.shop.test/dashboard';
+      browser.classList.add('is-dash'); steps[3].classList.add('is-done');
+      await sleep(550); if (!alive()) return;
+      toast.classList.add('is-show'); steps[4].classList.add('is-done');
+      await sleep(3000);
+    }
+  }
+
+  const resetTerm = () => {
+    termLines.forEach((l) => l.classList.remove('is-on'));
+    typed.textContent = '';
+    stages.forEach((s) => s.classList.remove('is-done', 'is-run'));
+  };
+  const finalTerm = () => {
+    typed.textContent = typed.dataset.text;
+    termLines.forEach((l) => l.classList.add('is-on'));
+    stages.forEach((s) => s.classList.add('is-done'));
+  };
+  const stage = (i, state) => {
+    if (!stages[i]) return;
+    stages[i].classList.remove('is-run', 'is-done');
+    stages[i].classList.add(state === 'run' ? 'is-run' : 'is-done');
+  };
+
+  async function termLoop(id) {
+    const alive = () => running && id === runId;
+    // pipeline stage that finishes after a given output line: api, contract, e2e, deploy
+    const doneAfter = { 3: 2, 4: 3, 6: 4, 8: 5 };
+    while (alive()) {
+      resetTerm();
+      await sleep(500); if (!alive()) return;
+      termLines[0].classList.add('is-on');
+      stage(0, 'run');
+      for (const ch of typed.dataset.text) {
+        if (!alive()) return;
+        typed.textContent += ch;
+        await sleep(45 + Math.random() * 40);
+      }
+      stage(0, 'done'); stage(1, 'run');
+      await sleep(450); if (!alive()) return;
+      stage(1, 'done'); stage(2, 'run');
+      for (let i = 1; i < termLines.length; i++) {
+        await sleep(i >= termLines.length - 2 ? 420 : 300); if (!alive()) return;
+        termLines[i].classList.add('is-on');
+        if (doneAfter[i] !== undefined) {
+          stage(doneAfter[i], 'done');
+          stage(doneAfter[i] + 1, 'run');
+        }
+      }
+      stage(5, 'done');
+      await sleep(3200);
+    }
+  }
+
+  function setDemoRunning(on) {
+    if (reduceMotion || on === running) return;
+    running = on;
+    runId += 1;
+    if (on) {
+      uiLoop(runId);
+      termLoop(runId);
+    }
+  }
+
+  /* ---------- Reveal on scroll ---------- */
+  const reveals = $$('.reveal');
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach((el, i) => {
+      el.style.transitionDelay = `${(i % 4) * 70}ms`;
+      io.observe(el);
+    });
+  } else {
+    reveals.forEach((el) => el.classList.add('is-in'));
+  }
+
+  /* ---------- Init ---------- */
+  if (reduceMotion) {
+    finalUI();
+    finalTerm();
+    cursor.style.display = 'none';
+  }
+  measure();
+  updateDoors();
+  updateActive();
+  window.addEventListener('load', () => { measure(); onScroll(); });
+})();
