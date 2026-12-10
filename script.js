@@ -248,6 +248,8 @@
     requestAnimationFrame(() => {
       updateDoors();
       updateActive();
+      updateTimelines();
+      landWatch();
       ticking = false;
     });
   };
@@ -548,6 +550,158 @@
     reveals.forEach((el) => el.classList.add('is-in'));
   }
 
+  /* =========================================================
+     Scroll animations below the intro
+     ========================================================= */
+  const whenSeen = (els, fn, opts = { threshold: 0.35 }) => {
+    if (!els.length) return;
+    if (!('IntersectionObserver' in window) || reduceMotion) { els.forEach((el) => fn(el, true)); return; }
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { obs.unobserve(e.target); fn(e.target, false); } });
+    }, opts);
+    els.forEach((el) => obs.observe(el));
+  };
+
+  // 1. Section headings: type a shell command, then reveal the real title
+  const cmdHeads = $$('h2[data-cmd]');
+  cmdHeads.forEach((h) => {
+    const text = h.textContent;
+    h.setAttribute('aria-label', text);
+    h.innerHTML = '';
+    const cmd = document.createElement('span');
+    cmd.className = 'h-cmd';
+    cmd.setAttribute('aria-hidden', 'true');
+    cmd.innerHTML = '<b></b><i class="caret"></i>';
+    const t = document.createElement('span');
+    t.className = 'h-text';
+    t.textContent = text;
+    h.append(cmd, t);
+  });
+  whenSeen(cmdHeads, async (h, instant) => {
+    if (instant) return;
+    const out = $('.h-cmd b', h);
+    const full = h.dataset.cmd;
+    h.classList.add('is-typing');
+    for (let i = 1; i <= full.length; i++) { out.textContent = full.slice(0, i); await sleep(42); }
+    await sleep(450);
+    h.classList.remove('is-typing');
+    h.classList.add('is-typed');
+  }, { threshold: 0.6 });
+
+  // 2. Project cards: a "running" tag that flips to passed once the strip fills
+  const projects = $$('.project');
+  projects.forEach((card, i) => {
+    const top = $('.project-top', card);
+    const layer = $('.layer', card);
+    if (!top || !layer) return;
+    const tag = document.createElement('span');
+    tag.className = 'run-tag';
+    tag.dataset.time = `${(0.8 + ((i * 7) % 10) / 10 + i * 0.3).toFixed(1)}s`;
+    tag.textContent = reduceMotion ? `passed · ${tag.dataset.time}` : 'running';
+    if (reduceMotion) tag.classList.add('is-pass');
+    layer.after(tag);
+  });
+  whenSeen(projects, (card, instant) => {
+    const tag = $('.run-tag', card);
+    if (!tag || instant) return;
+    setTimeout(() => { tag.classList.add('is-pass'); tag.textContent = `passed · ${tag.dataset.time}`; }, 1450);
+  }, { threshold: 0.3 });
+
+  // 3. Experience timeline fills with scroll; each role ticks when the fill reaches it
+  const timelines = $$('.timeline').map((tl) => {
+    const fill = document.createElement('span');
+    fill.className = 'tl-fill';
+    fill.setAttribute('aria-hidden', 'true');
+    tl.prepend(fill);
+    return { tl, roles: $$('.role', tl) };
+  });
+  const updateTimelines = () => {
+    const mark = window.innerHeight * 0.62;
+    timelines.forEach(({ tl, roles }) => {
+      const r = tl.getBoundingClientRect();
+      const p = reduceMotion ? 1 : clamp((mark - r.top) / Math.max(1, r.height), 0, 1);
+      tl.style.setProperty('--tl', p.toFixed(3));
+      const reach = r.top + 8 + (r.height - 16) * p;
+      roles.forEach((role) => {
+        role.classList.toggle('is-passed', role.getBoundingClientRect().top + 35 <= reach + 1);
+      });
+    });
+  };
+
+  // 4. Skills: chips pop in one by one; a count of tools ticks up per group
+  const countUp = (el, to, suffix = '', ms = 900) => {
+    if (reduceMotion) { el.textContent = `${to}${suffix}`; return; }
+    const start = performance.now();
+    const step = (now) => {
+      const k = clamp((now - start) / ms, 0, 1);
+      el.textContent = `${Math.round(to * ease(k))}${suffix}`;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const groups = $$('.skill-group');
+  groups.forEach((g) => {
+    const chips = $$('.chips li', g);
+    chips.forEach((li, i) => li.style.setProperty('--i', i));
+    const h = $('h3', g);
+    if (!h) return;
+    const c = document.createElement('span');
+    c.className = 'sg-count';
+    c.dataset.n = chips.length;
+    c.textContent = reduceMotion ? `${chips.length} tools` : '0 tools';
+    h.append(c);
+  });
+  whenSeen(groups, (g, instant) => {
+    const c = $('.sg-count', g);
+    if (c && !instant) countUp(c, Number(c.dataset.n), ' tools', 700);
+  }, { threshold: 0.3 });
+
+  // About stats: count up once the photo has landed
+  const statNums = $$('.stats strong[data-count]');
+  let statsDone = false;
+  const runStats = () => {
+    if (statsDone) return;
+    statsDone = true;
+    statNums.forEach((el) => countUp(el, Number(el.dataset.count), el.dataset.suffix || '', 1100));
+  };
+  if (!reduceMotion) statNums.forEach((el) => { el.textContent = `0${el.dataset.suffix || ''}`; });
+  const introEl = $('#top');
+  const landWatch = () => { if (introEl && introEl.classList.contains('is-landed')) runStats(); };
+  if (reduceMotion) runStats();
+
+  // 5. Footer: type the test summary
+  const summary = $('#testSummary');
+  if (summary) {
+    const full = summary.textContent.replace('✓', '').trim();
+    whenSeen([summary], async (el, instant) => {
+      if (instant) return;
+      el.innerHTML = '<span></span><i class="caret"></i>';
+      const out = el.firstChild;
+      for (let i = 1; i <= full.length; i++) { out.textContent = full.slice(0, i); await sleep(28); }
+      await sleep(250);
+      el.innerHTML = `${full} <span class="ok">✓</span>`;
+    }, { threshold: 1 });
+  }
+
+  // 6. Magnetic buttons on mouse/trackpad devices
+  if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    $$('.btn, .contact-link').forEach((el) => {
+      el.classList.add('magnetic');
+      const pull = el.classList.contains('contact-link') ? 0.12 : 0.28;
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        const x = clamp((e.clientX - (r.left + r.width / 2)) * pull, -10, 10);
+        const y = clamp((e.clientY - (r.top + r.height / 2)) * pull * 1.2, -8, 8);
+        el.style.setProperty('--mx', `${x.toFixed(1)}px`);
+        el.style.setProperty('--my', `${y.toFixed(1)}px`);
+      });
+      el.addEventListener('pointerleave', () => {
+        el.style.setProperty('--mx', '0px');
+        el.style.setProperty('--my', '0px');
+      });
+    });
+  }
+
   /* ---------- Init ---------- */
   if (reduceMotion) {
     finalUI();
@@ -559,6 +713,8 @@
   measure();
   updateDoors();
   updateActive();
+  updateTimelines();
+  landWatch();
   const remeasure = () => { measure(); sizeTrail(); onScroll(); };
   window.addEventListener('load', remeasure);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);

@@ -70,7 +70,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='16' height='32' fill='%237c5cff'/><rect x='16' width='16' height='32' fill='%230b0d12'/><text x='8' y='22' text-anchor='middle' font-family='monospace' font-weight='700' font-size='16' fill='white'>n</text><text x='24' y='22' text-anchor='middle' font-family='monospace' font-weight='700' font-size='16' fill='%2334d399'>k</text></svg>" />
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=10" />
 </head>
 <body>
   <a class="skip-link" href="#about">Skip to content</a>
@@ -126,8 +126,8 @@
                 Vodafone UK and NLT Singapore. Based in Dublin, open to Lead QA and SDET roles.
               </p>
               <ul class="stats">
-                <li><strong>9+</strong><span>years in QA</span></li>
-                <li><strong>80%</strong><span>regression coverage automated</span></li>
+                <li><strong data-count="9" data-suffix="+">9+</strong><span>years in QA</span></li>
+                <li><strong data-count="80" data-suffix="%">80%</strong><span>regression coverage automated</span></li>
                 <li><strong>3d&nbsp;→&nbsp;1d</strong><span>ETL validation cycle</span></li>
                 <li><strong>0</strong><span>P1 defects after go-live</span></li>
               </ul>
@@ -308,7 +308,7 @@
       <div class="container">
         <header class="section-head">
           <p class="eyebrow">test.describe('projects')</p>
-          <h2>Featured projects</h2>
+          <h2 data-cmd="ls projects/">Featured projects</h2>
           <p class="lede">Frameworks and tools I’ve built across the UI, API and AI layers.</p>
         </header>
 
@@ -405,7 +405,7 @@
       <div class="container">
         <header class="section-head">
           <p class="eyebrow">test.describe('experience')</p>
-          <h2>Experience</h2>
+          <h2 data-cmd="git log --oneline career">Experience</h2>
           <p class="lede">From QA Associate to Lead, 9+ years across telecoms, billing, CRM and microservices.</p>
         </header>
 
@@ -506,7 +506,7 @@
       <div class="container">
         <header class="section-head">
           <p class="eyebrow">test.describe('skills')</p>
-          <h2>Tech stack</h2>
+          <h2 data-cmd="cat stack.json">Tech stack</h2>
           <p class="lede">The tools I reach for, front to back.</p>
         </header>
 
@@ -570,7 +570,7 @@
         <div class="contact-card reveal">
           <div class="contact-half contact-ui">
             <p class="eyebrow">expect(you).toBeHiring()</p>
-            <h2>Let’s connect</h2>
+            <h2 data-cmd="ping nagesh">Let’s connect</h2>
             <p>I'm open to Lead QA Automation and SDET roles in Ireland. Feel free to reach out on any platform.</p>
           </div>
           <div class="contact-half contact-api">
@@ -593,10 +593,10 @@
   <footer class="footer">
     <div class="container footer-inner">
       <p>© <span id="year">2026</span> Nagesh Kumar · nageshkumar.dev</p>
-      <p class="mono">All checks passed <span class="ok">✓</span></p>
+      <p class="mono test-summary" id="testSummary">Tests: 5 suites · 0 failed · ready to hire <span class="ok">✓</span></p>
     </div>
   </footer>
 
-  <script src="script.js?v=11"></script>
+  <script src="script.js?v=12"></script>
 </body>
 </html>
